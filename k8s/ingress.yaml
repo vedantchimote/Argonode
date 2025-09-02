@@ -1,4 +1,3 @@
-
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -8,15 +7,18 @@ metadata:
     app: argonode
   annotations:
     nginx.ingress.kubernetes.io/rewrite-target: /
+    # Consider adding these annotations:
+    # nginx.ingress.kubernetes.io/ssl-redirect: "false"
+    # nginx.ingress.kubernetes.io/force-ssl-redirect: "false"
 spec:
   rules:
-  - host: argonode.local  # Change this to your desired hostname
+  - host: argonode.local
     http:
       paths:
       - path: /
         pathType: Prefix
         backend:
           service:
-            name: argonode-service
+            name: argonode-service  # Make sure this service exists
             port:
-              number: 80
+              number: 80  # Should match your service port

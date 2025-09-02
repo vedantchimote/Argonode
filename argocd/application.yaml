@@ -1,4 +1,3 @@
-
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -9,9 +8,9 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: http://wdg-dev-vm.pune.cdac.in/vedantc/argonew.git  # Replace with your Git repository
+    repoURL: http://wdg-dev-vm.pune.cdac.in/vedantc/argonew.git
     targetRevision: HEAD
-    path: k8s  # Path to your Kubernetes manifests
+    path: k8s  # This points to your k8s directory
   destination:
     server: https://kubernetes.default.svc
     namespace: default
