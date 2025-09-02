@@ -13,7 +13,7 @@ spec:
     path: k8s  # This points to your k8s directory
   destination:
     server: https://kubernetes.default.svc
-    namespace: default
+    namespace: argonode
   syncPolicy:
     automated:
       prune: true
