@@ -1,0 +1,9 @@
+
+version: '3.8'
+services:
+  argonode:
+    image: hpcie-harbornode.pune.cdac.in/argonode/argonode:latest
+    ports:
+      - "4000:4000"
+    environment:
+      - PORT=4000

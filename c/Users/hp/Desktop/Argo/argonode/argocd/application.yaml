@@ -1,0 +1,23 @@
+
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: argonode-app
+  namespace: argocd  # ArgoCD namespace
+  labels:
+    app: argonode
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/your-username/your-repo  # Replace with your Git repository
+    targetRevision: HEAD
+    path: k8s  # Path to your Kubernetes manifests
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: default
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+    - CreateNamespace=true

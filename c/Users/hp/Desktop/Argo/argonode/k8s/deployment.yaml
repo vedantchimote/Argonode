@@ -1,0 +1,45 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: argonode-deployment
+  namespace: default
+  labels:
+    app: argonode
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: argonode
+  template:
+    metadata:
+      labels:
+        app: argonode
+    spec:
+      containers:
+      - name: argonode
+        image: hpcie-harbornode.pune.cdac.in/argonode/argonode:latest
+        ports:
+        - containerPort: 4000
+        env:
+        - name: PORT
+          value: "4000"
+        resources:
+          requests:
+            memory: "128Mi"
+            cpu: "100m"
+          limits:
+            memory: "256Mi"
+            cpu: "200m"
+        livenessProbe:
+          httpGet:
+            path: /
+            port: 4000
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /
+            port: 4000
+          initialDelaySeconds: 5
+          periodSeconds: 5
