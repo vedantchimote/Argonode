@@ -28,34 +28,6 @@ const itemSchema = new mongoose.Schema({
 
 const Item = mongoose.model('Item', itemSchema);
 
-// GET all items
-router.get('/items', async (req, res) => {
-  try {
-    const items = await Item.find();
-    res.json(items);
-  } catch (error) {
-    res.status(500).json({ message: 'Error fetching items', error: error.message });
-  }
-});
-
-// GET a specific item by ID
-router.get('/items/:id', async (req, res) => {
-  try {
-    const item = await Item.findById(req.params.id);
-    
-    if (!item) {
-      return res.status(404).json({ message: 'Item not found' });
-    }
-    
-    res.json(item);
-  } catch (error) {
-    if (error.name === 'CastError') {
-      return res.status(400).json({ message: 'Invalid item ID format' });
-    }
-    res.status(500).json({ message: 'Error fetching item', error: error.message });
-  }
-});
-
 // POST a new item
 router.post('/items', async (req, res) => {
   try {
@@ -120,6 +92,114 @@ router.delete('/items/:id', async (req, res) => {
       return res.status(400).json({ message: 'Invalid item ID format' });
     }
     res.status(500).json({ message: 'Error deleting item', error: error.message });
+  }
+});
+
+// DELETE all items
+router.delete('/items', async (req, res) => {
+  try {
+    const result = await Item.deleteMany({});
+    
+    res.json({ 
+      message: `Successfully deleted ${result.deletedCount} items`,
+      deletedCount: result.deletedCount
+    });
+  } catch (error) {
+    res.status(500).json({ message: 'Error deleting all items', error: error.message });
+  }
+});
+
+// POST multiple items (bulk create)
+router.post('/items/bulk', async (req, res) => {
+  try {
+    const { items } = req.body;
+    
+    // Validate that items is an array
+    if (!Array.isArray(items)) {
+      return res.status(400).json({ message: 'Items must be an array' });
+    }
+    
+    // Validate that array is not empty
+    if (items.length === 0) {
+      return res.status(400).json({ message: 'Items array cannot be empty' });
+    }
+    
+    // Validate each item has required fields
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
+      if (!item.name || !item.description) {
+        return res.status(400).json({ 
+          message: `Item at index ${i} is missing required fields (name and description)` 
+        });
+      }
+    }
+    
+    // Create all items
+    const createdItems = await Item.insertMany(items);
+    
+    res.status(201).json({
+      message: `Successfully created ${createdItems.length} items`,
+      count: createdItems.length,
+      items: createdItems
+    });
+  } catch (error) {
+    // Handle validation errors
+    if (error.name === 'ValidationError') {
+      return res.status(400).json({ 
+        message: 'Validation error', 
+        error: error.message 
+      });
+    }
+    
+    res.status(500).json({ 
+      message: 'Error creating items', 
+      error: error.message 
+    });
+  }
+});
+
+// GET all items
+router.get('/items', async (req, res) => {
+  try {
+    const items = await Item.find();
+    res.json(items);
+  } catch (error) {
+    res.status(500).json({ message: 'Error fetching items', error: error.message });
+  }
+});
+
+// GET items count - ADD THIS BEFORE the /items/:id route
+router.get('/items/count', async (req, res) => {
+  try {
+    const count = await Item.countDocuments();
+    
+    res.json({
+      count: count,
+      message: `Total items: ${count}`
+    });
+  } catch (error) {
+    res.status(500).json({ 
+      message: 'Error counting items', 
+      error: error.message 
+    });
+  }
+});
+
+// GET a specific item by ID - This should come AFTER /items/count
+router.get('/items/:id', async (req, res) => {
+  try {
+    const item = await Item.findById(req.params.id);
+    
+    if (!item) {
+      return res.status(404).json({ message: 'Item not found' });
+    }
+    
+    res.json(item);
+  } catch (error) {
+    if (error.name === 'CastError') {
+      return res.status(400).json({ message: 'Invalid item ID format' });
+    }
+    res.status(500).json({ message: 'Error fetching item', error: error.message });
   }
 });
 

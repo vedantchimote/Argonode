@@ -1,4 +1,4 @@
-FROM node:18-alpine
+FROM node:22-alpine
 
 WORKDIR /app
 
@@ -7,6 +7,9 @@ COPY package*.json ./
 
 # Install dependencies (use npm install instead of npm ci for now)
 RUN npm install --only=production
+
+# RUN npm update -g npm && \
+#     npm cache clean --force
 
 # Copy application code
 COPY . .

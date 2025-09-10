@@ -1,0 +1,364 @@
+{
+  "items": [
+    {
+      "name": "Laptop Computer",
+      "description": "High-performance laptop for professional work and gaming"
+    },
+    {
+      "name": "Wireless Headphones",
+      "description": "Noise-canceling Bluetooth headphones with premium sound quality"
+    },
+    {
+      "name": "Coffee Maker",
+      "description": "Programmable drip coffee maker with thermal carafe"
+    },
+    {
+      "name": "Smartphone",
+      "description": "Latest generation smartphone with advanced camera system"
+    },
+    {
+      "name": "Office Chair",
+      "description": "Ergonomic office chair with lumbar support and adjustable height"
+    },
+    {
+      "name": "Standing Desk",
+      "description": "Height-adjustable standing desk for improved workplace ergonomics"
+    },
+    {
+      "name": "Wireless Mouse",
+      "description": "Precision wireless mouse with customizable buttons"
+    },
+    {
+      "name": "Mechanical Keyboard",
+      "description": "RGB backlit mechanical keyboard with tactile switches"
+    },
+    {
+      "name": "Monitor",
+      "description": "4K ultra-wide monitor for enhanced productivity"
+    },
+    {
+      "name": "Tablet",
+      "description": "Lightweight tablet perfect for reading and note-taking"
+    },
+    {
+      "name": "Fitness Tracker",
+      "description": "Waterproof fitness tracker with heart rate monitoring"
+    },
+    {
+      "name": "Bluetooth Speaker",
+      "description": "Portable Bluetooth speaker with 360-degree sound"
+    },
+    {
+      "name": "Electric Toothbrush",
+      "description": "Smart electric toothbrush with multiple cleaning modes"
+    },
+    {
+      "name": "Air Purifier",
+      "description": "HEPA air purifier for removing allergens and pollutants"
+    },
+    {
+      "name": "Robot Vacuum",
+      "description": "Smart robot vacuum with mapping and scheduling features"
+    },
+    {
+      "name": "Instant Pot",
+      "description": "Multi-functional pressure cooker for quick and healthy meals"
+    },
+    {
+      "name": "Yoga Mat",
+      "description": "Non-slip yoga mat with extra cushioning for comfort"
+    },
+    {
+      "name": "Water Bottle",
+      "description": "Insulated stainless steel water bottle that keeps drinks cold for 24 hours"
+    },
+    {
+      "name": "Backpack",
+      "description": "Durable travel backpack with multiple compartments and laptop sleeve"
+    },
+    {
+      "name": "Desk Lamp",
+      "description": "LED desk lamp with adjustable brightness and color temperature"
+    },
+    {
+      "name": "Power Bank",
+      "description": "High-capacity portable charger with fast charging technology"
+    },
+    {
+      "name": "Wireless Charger",
+      "description": "Qi-compatible wireless charging pad for smartphones"
+    },
+    {
+      "name": "Smart Watch",
+      "description": "Feature-rich smartwatch with health monitoring and GPS"
+    },
+    {
+      "name": "Noise Machine",
+      "description": "White noise machine for better sleep and concentration"
+    },
+    {
+      "name": "Essential Oil Diffuser",
+      "description": "Ultrasonic aromatherapy diffuser with color-changing LED lights"
+    },
+    {
+      "name": "Blender",
+      "description": "High-speed blender perfect for smoothies and protein shakes"
+    },
+    {
+      "name": "Air Fryer",
+      "description": "Compact air fryer for healthier cooking with less oil"
+    },
+    {
+      "name": "Electric Kettle",
+      "description": "Fast-boiling electric kettle with temperature control"
+    },
+    {
+      "name": "Humidifier",
+      "description": "Cool mist humidifier for maintaining optimal indoor humidity"
+    },
+    {
+      "name": "Reading Light",
+      "description": "Clip-on LED reading light with adjustable brightness"
+    },
+    {
+      "name": "Portable Hard Drive",
+      "description": "1TB external hard drive for backup and file storage"
+    },
+    {
+      "name": "USB Hub",
+      "description": "7-port USB hub with individual power switches"
+    },
+    {
+      "name": "Cable Organizer",
+      "description": "Desktop cable management system to reduce clutter"
+    },
+    {
+      "name": "Phone Stand",
+      "description": "Adjustable phone stand for hands-free viewing"
+    },
+    {
+      "name": "Laptop Stand",
+      "description": "Aluminum laptop stand for improved ergonomics and cooling"
+    },
+    {
+      "name": "Webcam",
+      "description": "HD webcam with auto-focus for video conferencing"
+    },
+    {
+      "name": "Microphone",
+      "description": "USB condenser microphone for podcasting and streaming"
+    },
+    {
+      "name": "Gaming Controller",
+      "description": "Wireless gaming controller compatible with PC and console"
+    },
+    {
+      "name": "VR Headset",
+      "description": "Virtual reality headset for immersive gaming experiences"
+    },
+    {
+      "name": "Smart Thermostat",
+      "description": "Programmable smart thermostat with energy-saving features"
+    },
+    {
+      "name": "Security Camera",
+      "description": "Wireless security camera with night vision and motion detection"
+    },
+    {
+      "name": "Smart Doorbell",
+      "description": "Video doorbell with two-way audio and smartphone alerts"
+    },
+    {
+      "name": "LED Strip Lights",
+      "description": "Color-changing LED strip lights with remote control"
+    },
+    {
+      "name": "Smart Bulb",
+      "description": "WiFi-enabled smart bulb with dimming and color options"
+    },
+    {
+      "name": "Surge Protector",
+      "description": "12-outlet surge protector with USB charging ports"
+    },
+    {
+      "name": "Extension Cord",
+      "description": "Heavy-duty extension cord with multiple outlets"
+    },
+    {
+      "name": "Tool Set",
+      "description": "Complete screwdriver set for electronics and household repairs"
+    },
+    {
+      "name": "First Aid Kit",
+      "description": "Comprehensive first aid kit for home and travel emergencies"
+    },
+    {
+      "name": "Flashlight",
+      "description": "Rechargeable LED flashlight with multiple brightness settings"
+    },
+    {
+      "name": "Multitool",
+      "description": "Compact multitool with knife, pliers, and screwdrivers"
+    },
+    {
+      "name": "Portable Fan",
+      "description": "USB-powered desk fan with adjustable speed settings"
+    },
+    {
+      "name": "Space Heater",
+      "description": "Compact electric heater with safety features and timer"
+    },
+    {
+      "name": "Dehumidifier",
+      "description": "Energy-efficient dehumidifier for moisture control"
+    },
+    {
+      "name": "Alarm Clock",
+      "description": "Digital alarm clock with sunrise simulation and nature sounds"
+    },
+    {
+      "name": "Picture Frame",
+      "description": "Digital photo frame with WiFi connectivity and cloud storage"
+    },
+    {
+      "name": "Bookshelf",
+      "description": "5-tier wooden bookshelf for organizing books and decor"
+    },
+    {
+      "name": "Storage Bins",
+      "description": "Set of clear plastic storage bins with secure lids"
+    },
+    {
+      "name": "Hangers",
+      "description": "Velvet hangers that save space and prevent clothes from slipping"
+    },
+    {
+      "name": "Laundry Basket",
+      "description": "Collapsible laundry basket with handles for easy transport"
+    },
+    {
+      "name": "Iron",
+      "description": "Steam iron with ceramic soleplate and auto shut-off"
+    },
+    {
+      "name": "Ironing Board",
+      "description": "Adjustable height ironing board with heat-resistant cover"
+    },
+    {
+      "name": "Vacuum Cleaner",
+      "description": "Bagless upright vacuum with HEPA filtration"
+    },
+    {
+      "name": "Mop",
+      "description": "Microfiber spray mop with reusable cleaning pads"
+    },
+    {
+      "name": "Cleaning Supplies",
+      "description": "All-purpose cleaning kit with eco-friendly products"
+    },
+    {
+      "name": "Trash Can",
+      "description": "Touchless automatic trash can with odor control"
+    },
+    {
+      "name": "Recycling Bin",
+      "description": "Multi-compartment recycling bin for sorting waste"
+    },
+    {
+      "name": "Kitchen Scale",
+      "description": "Digital kitchen scale with precise measurements for cooking"
+    },
+    {
+      "name": "Cutting Board",
+      "description": "Bamboo cutting board set with juice groove and handles"
+    },
+    {
+      "name": "Knife Set",
+      "description": "Professional chef knife set with magnetic block"
+    },
+    {
+      "name": "Mixing Bowls",
+      "description": "Stainless steel mixing bowl set with non-slip bases"
+    },
+    {
+      "name": "Measuring Cups",
+      "description": "Nesting measuring cups and spoons set"
+    },
+    {
+      "name": "Can Opener",
+      "description": "Electric can opener with magnetic lid holder"
+    },
+    {
+      "name": "Food Processor",
+      "description": "Multi-function food processor for chopping and mixing"
+    },
+    {
+      "name": "Toaster",
+      "description": "4-slice toaster with multiple browning settings"
+    },
+    {
+      "name": "Microwave",
+      "description": "Countertop microwave with sensor cooking technology"
+    },
+    {
+      "name": "Rice Cooker",
+      "description": "Programmable rice cooker with steaming basket"
+    },
+    {
+      "name": "Slow Cooker",
+      "description": "6-quart slow cooker with programmable timer"
+    },
+    {
+      "name": "Grill Pan",
+      "description": "Non-stick grill pan for indoor grilling"
+    },
+    {
+      "name": "Baking Sheet",
+      "description": "Heavy-duty aluminum baking sheet set"
+    },
+    {
+      "name": "Muffin Pan",
+      "description": "Non-stick 12-cup muffin pan for baking"
+    },
+    {
+      "name": "Casserole Dish",
+      "description": "Glass casserole dish with lid for oven cooking"
+    },
+    {
+      "name": "Storage Containers",
+      "description": "Glass food storage containers with airtight lids"
+    },
+    {
+      "name": "Lunch Box",
+      "description": "Insulated lunch box with multiple compartments"
+    },
+    {
+      "name": "Thermos",
+      "description": "Vacuum-insulated thermos for hot and cold beverages"
+    },
+    {
+      "name": "Travel Mug",
+      "description": "Leak-proof travel mug with temperature retention"
+    },
+    {
+      "name": "Reusable Bags",
+      "description": "Set of eco-friendly reusable shopping bags"
+    },
+    {
+      "name": "Cooler",
+      "description": "Portable cooler for outdoor activities and picnics"
+    },
+    {
+      "name": "Camping Chair",
+      "description": "Lightweight folding chair for camping and outdoor events"
+    },
+    {
+      "name": "Sleeping Bag",
+      "description": "All-season sleeping bag with compression sack"
+    },
+    {
+      "name": "Tent",
+      "description": "4-person waterproof tent with easy setup"
+    }
+    ]
+}
