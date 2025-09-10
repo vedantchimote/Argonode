@@ -1,20 +1,24 @@
+FROM node:18-alpine
 
-FROM node:16-alpine
+WORKDIR /app
 
-# Create app directory
-WORKDIR /usr/src/app
-
-# Install app dependencies
-# A wildcard is used to ensure both package.json AND package-lock.json are copied
+# Copy package files
 COPY package*.json ./
 
-RUN npm install
+# Install dependencies (use npm install instead of npm ci for now)
+RUN npm install --only=production
 
-# Bundle app source
+# Copy application code
 COPY . .
 
-# Your app binds to port 4000 as defined in app.js
+# Create non-root user
+RUN addgroup -g 1001 -S nodejs
+RUN adduser -S nodejs -u 1001
+
+# Change ownership of the app directory
+RUN chown -R nodejs:nodejs /app
+USER nodejs
+
 EXPOSE 4000
 
-# Command to run the application
 CMD ["npm", "start"]
