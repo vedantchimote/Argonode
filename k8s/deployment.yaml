@@ -2,7 +2,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: argonode-deployment
-  namespace: default
+  namespace: argonode
   labels:
     app: argonode
 spec:

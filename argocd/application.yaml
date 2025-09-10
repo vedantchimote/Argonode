@@ -6,7 +6,7 @@ metadata:
   labels:
     app: argonode
 spec:
-  project: default
+  project: argonode
   source:
     repoURL: http://wdg-dev-vm.pune.cdac.in/vedantc/argonew.git
     targetRevision: HEAD
