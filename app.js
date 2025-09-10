@@ -1,7 +1,6 @@
 const express = require('express');
 const cors = require('cors');
 const bodyParser = require('body-parser');
-const connectDB = require('./config/database');
 const apiRoutes = require('./routes/api');
 
 const app = express();
@@ -16,9 +15,6 @@ app.get('/health', (req, res) => {
     port: PORT
   });
 });
-
-// Connect to MongoDB
-connectDB();
 
 // Middleware
 app.use(cors());
@@ -40,9 +36,13 @@ app.use((err, req, res, next) => {
   res.status(500).json({ message: 'Something went wrong!' });
 });
 
-// Start server
+// Start server first, then connect to MongoDB
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`Server is running on port ${PORT}`);
   console.log(`Health check available at http://localhost:${PORT}/health`);
   console.log(`Main endpoint available at http://localhost:${PORT}/`);
+  
+  // Connect to MongoDB after server starts
+  const connectDB = require('./config/database');
+  connectDB();
 });
