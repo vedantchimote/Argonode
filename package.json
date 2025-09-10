@@ -10,8 +10,7 @@
   "keywords": [
     "express",
     "api",
-    "nodejs",
-    "mongodb"
+    "nodejs"
   ],
   "author": "",
   "license": "ISC",
@@ -22,7 +21,6 @@
     "mongoose": "^8.0.0"
   },
   "devDependencies": {
-    "nodemon": "^3.1.10",
-    "mongodb-memory-server": "^10.2.0"
+    "nodemon": "^3.0.1"
   }
 }

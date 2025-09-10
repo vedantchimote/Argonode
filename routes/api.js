@@ -1,15 +1,40 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const router = express.Router();
-const Item = require('../models/Item');
+
+// MongoDB connection
+const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://mongodb-service:27017/argonode';
+
+mongoose.connect(MONGODB_URI, {
+  useNewUrlParser: true,
+  useUnifiedTopology: true,
+})
+.then(() => console.log('Connected to MongoDB'))
+.catch(err => console.error('MongoDB connection error:', err));
+
+// Item Schema
+const itemSchema = new mongoose.Schema({
+  name: {
+    type: String,
+    required: true
+  },
+  description: {
+    type: String,
+    required: true
+  }
+}, {
+  timestamps: true
+});
+
+const Item = mongoose.model('Item', itemSchema);
 
 // GET all items
 router.get('/items', async (req, res) => {
   try {
-    const items = await Item.find().sort({ createdAt: -1 });
+    const items = await Item.find();
     res.json(items);
   } catch (error) {
-    console.error('Error fetching items:', error);
-    res.status(500).json({ message: 'Error fetching items' });
+    res.status(500).json({ message: 'Error fetching items', error: error.message });
   }
 });
 
@@ -24,11 +49,10 @@ router.get('/items/:id', async (req, res) => {
     
     res.json(item);
   } catch (error) {
-    console.error('Error fetching item:', error);
     if (error.name === 'CastError') {
       return res.status(400).json({ message: 'Invalid item ID format' });
     }
-    res.status(500).json({ message: 'Error fetching item' });
+    res.status(500).json({ message: 'Error fetching item', error: error.message });
   }
 });
 
@@ -36,6 +60,10 @@ router.get('/items/:id', async (req, res) => {
 router.post('/items', async (req, res) => {
   try {
     const { name, description } = req.body;
+    
+    if (!name || !description) {
+      return res.status(400).json({ message: 'Name and description are required' });
+    }
     
     const newItem = new Item({
       name,
@@ -45,12 +73,7 @@ router.post('/items', async (req, res) => {
     const savedItem = await newItem.save();
     res.status(201).json(savedItem);
   } catch (error) {
-    console.error('Error creating item:', error);
-    if (error.name === 'ValidationError') {
-      const errors = Object.values(error.errors).map(err => err.message);
-      return res.status(400).json({ message: 'Validation error', errors });
-    }
-    res.status(500).json({ message: 'Error creating item' });
+    res.status(500).json({ message: 'Error creating item', error: error.message });
   }
 });
 
@@ -59,13 +82,14 @@ router.put('/items/:id', async (req, res) => {
   try {
     const { name, description } = req.body;
     
+    if (!name || !description) {
+      return res.status(400).json({ message: 'Name and description are required' });
+    }
+    
     const updatedItem = await Item.findByIdAndUpdate(
       req.params.id,
       { name, description },
-      { 
-        new: true, // Return the updated document
-        runValidators: true // Run schema validators
-      }
+      { new: true, runValidators: true }
     );
     
     if (!updatedItem) {
@@ -74,15 +98,10 @@ router.put('/items/:id', async (req, res) => {
     
     res.json(updatedItem);
   } catch (error) {
-    console.error('Error updating item:', error);
     if (error.name === 'CastError') {
       return res.status(400).json({ message: 'Invalid item ID format' });
     }
-    if (error.name === 'ValidationError') {
-      const errors = Object.values(error.errors).map(err => err.message);
-      return res.status(400).json({ message: 'Validation error', errors });
-    }
-    res.status(500).json({ message: 'Error updating item' });
+    res.status(500).json({ message: 'Error updating item', error: error.message });
   }
 });
 
@@ -95,13 +114,12 @@ router.delete('/items/:id', async (req, res) => {
       return res.status(404).json({ message: 'Item not found' });
     }
     
-    res.json({ message: 'Item deleted successfully', item: deletedItem });
+    res.json(deletedItem);
   } catch (error) {
-    console.error('Error deleting item:', error);
     if (error.name === 'CastError') {
       return res.status(400).json({ message: 'Invalid item ID format' });
     }
-    res.status(500).json({ message: 'Error deleting item' });
+    res.status(500).json({ message: 'Error deleting item', error: error.message });
   }
 });
 
