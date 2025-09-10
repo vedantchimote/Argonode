@@ -15,7 +15,7 @@ resources:
 - namespace.yaml
 - deployment.yaml
 - service.yaml
-- ingress.yaml
+# - ingress.yaml
 - mongodb-deployment.yaml
 - harbor-secret.yaml
 
