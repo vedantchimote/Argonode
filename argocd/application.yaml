@@ -6,9 +6,15 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: wdg-dev-vm.pune.cdac.in:vedantc/argonode.git
+    repoURL: http://wdg-dev-vm.pune.cdac.in/vedantc/argonew.git
     targetRevision: main
     path: k8s
+    # Use Kustomize instead of Helm
+    kustomize:
+      namePrefix: ""
+      nameSuffix: ""
+      images:
+      - hpcie-harbornode.pune.cdac.in/argonode/argonode:latest
   destination:
     server: https://kubernetes.default.svc
     namespace: argonode
