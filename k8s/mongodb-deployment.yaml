@@ -33,7 +33,6 @@ spec:
           limits:
             memory: "512Mi"
             cpu: "400m"
-        # Add readiness and liveness probes for MongoDB
         readinessProbe:
           exec:
             command:
