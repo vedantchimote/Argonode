@@ -6,25 +6,25 @@ metadata:
 
 # Use 'labels' instead of deprecated 'commonLabels'
 labels:
-- includeSelectors: true
+- includeSelectors: false
   pairs:
-    app: argonode
-    version: v1.0.0
+    project: argonode
 
 resources:
 - deployment.yaml
 - service.yaml
-- ingress.yaml
 - mongodb-deployment.yaml
 - harbor-secret.yaml
 # Add monitoring resources
 - monitoring/prometheus-config.yaml
 - monitoring/prometheus-deployment.yaml
 - monitoring/prometheus-service.yaml
+- monitoring/prometheus-rbac.yaml
 - monitoring/grafana-config.yaml
+- monitoring/grafana-datasource-config.yaml
+- monitoring/grafana-dashboard-configmap.yaml
 - monitoring/grafana-deployment.yaml
 - monitoring/grafana-service.yaml
-- monitoring/prometheus-rbac.yaml
 
 # Deploy to argonode namespace
 namespace: argonode
@@ -34,6 +34,4 @@ images:
 - name: hpcie-harbornode.pune.cdac.in/argonode/argonode
   newTag: latest
 
-# Common labels for all resources
-commonLabels:
-  project: argonode
+#changes
