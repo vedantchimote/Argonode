@@ -18,13 +18,14 @@ resources:
 # Add monitoring resources
 - monitoring/prometheus-config.yaml
 - monitoring/prometheus-deployment.yaml
-- monitoring/prometheus-service.yaml
+# Remove these if they're already in service.yaml:
+# - monitoring/prometheus-service.yaml
 - monitoring/prometheus-rbac.yaml
 - monitoring/grafana-config.yaml
 - monitoring/grafana-datasource-config.yaml
 - monitoring/grafana-dashboard-configmap.yaml
 - monitoring/grafana-deployment.yaml
-- monitoring/grafana-service.yaml
+# - monitoring/grafana-service.yaml
 
 # Deploy to argonode namespace
 namespace: argonode
