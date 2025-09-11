@@ -11,17 +11,17 @@ data:
       evaluation_interval: 15s
 
     rule_files:
-      - "alert_rules.yml"
+      # - "first_rules.yml"
+      # - "second_rules.yml"
 
     scrape_configs:
-      - job_name: 'argonode-app'
+      # Prometheus itself
+      - job_name: 'prometheus'
         static_configs:
-          - targets: ['argonode-service:4000']
-        metrics_path: '/metrics'
-        scrape_interval: 10s
-        scrape_timeout: 5s
+          - targets: ['localhost:9090']
 
-      - job_name: 'kubernetes-pods'
+      # ArgoNode application
+      - job_name: 'argonode'
         kubernetes_sd_configs:
           - role: pod
             namespaces:
@@ -40,6 +40,39 @@ data:
             regex: ([^:]+)(?::\d+)?;(\d+)
             replacement: $1:$2
             target_label: __address__
+          - action: labelmap
+            regex: __meta_kubernetes_pod_label_(.+)
+          - source_labels: [__meta_kubernetes_namespace]
+            action: replace
+            target_label: kubernetes_namespace
+          - source_labels: [__meta_kubernetes_pod_name]
+            action: replace
+            target_label: kubernetes_pod_name
+
+      # Kubernetes API server
+      - job_name: 'kubernetes-apiservers'
+        kubernetes_sd_configs:
+          - role: endpoints
+        scheme: https
+        tls_config:
+          ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+        bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_namespace, __meta_kubernetes_service_name, __meta_kubernetes_endpoint_port_name]
+            action: keep
+            regex: default;kubernetes;https
+
+      # Kubernetes nodes
+      - job_name: 'kubernetes-nodes'
+        kubernetes_sd_configs:
+          - role: node
+        scheme: https
+        tls_config:
+          ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+        bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+        relabel_configs:
+          - action: labelmap
+            regex: __meta_kubernetes_node_label_(.+)
 
   alert_rules.yml: |
     groups:
