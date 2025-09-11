@@ -109,51 +109,91 @@ router.delete('/items', async (req, res) => {
   }
 });
 
-// POST multiple items (bulk create)
+
+// Add a simple load test endpoint
+router.post('/loadtest', async (req, res) => {
+  try {
+    const startTime = Date.now();
+    const { message, delay = 0 } = req.body;
+    
+    // Optional artificial delay to simulate processing
+    if (delay > 0) {
+      await new Promise(resolve => setTimeout(resolve, delay));
+    }
+    
+    const processingTime = Date.now() - startTime;
+    const podName = process.env.HOSTNAME || 'unknown-pod';
+    
+    res.json({
+      success: true,
+      message: message || 'Load test successful',
+      podName: podName,
+      processingTime: processingTime,
+      timestamp: new Date().toISOString(),
+      requestId: Math.random().toString(36).substr(2, 9)
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: error.message,
+      podName: process.env.HOSTNAME || 'unknown-pod',
+      timestamp: new Date().toISOString()
+    });
+  }
+});
+
+// Enhanced bulk endpoint with better logging
 router.post('/items/bulk', async (req, res) => {
   try {
+    const startTime = Date.now();
+    const podName = process.env.HOSTNAME || 'unknown-pod';
+    
+    console.log(`[${podName}] Bulk request received at ${new Date().toISOString()}`);
+    
     const { items } = req.body;
     
-    // Validate that items is an array
-    if (!Array.isArray(items)) {
-      return res.status(400).json({ message: 'Items must be an array' });
+    if (!items || !Array.isArray(items) || items.length === 0) {
+      return res.status(400).json({
+        message: 'Invalid request: items array is required',
+        podName: podName,
+        timestamp: new Date().toISOString()
+      });
     }
     
-    // Validate that array is not empty
-    if (items.length === 0) {
-      return res.status(400).json({ message: 'Items array cannot be empty' });
-    }
-    
-    // Validate each item has required fields
+    // Validate each item
     for (let i = 0; i < items.length; i++) {
       const item = items[i];
       if (!item.name || !item.description) {
-        return res.status(400).json({ 
-          message: `Item at index ${i} is missing required fields (name and description)` 
+        return res.status(400).json({
+          message: `Item at index ${i} missing required fields`,
+          podName: podName,
+          timestamp: new Date().toISOString()
         });
       }
     }
     
-    // Create all items
     const createdItems = await Item.insertMany(items);
+    const processingTime = Date.now() - startTime;
+    
+    console.log(`[${podName}] Bulk request completed in ${processingTime}ms`);
     
     res.status(201).json({
-      message: `Successfully created ${createdItems.length} items`,
+      success: true,
+      message: `Created ${createdItems.length} items`,
       count: createdItems.length,
-      items: createdItems
+      items: createdItems,
+      podName: podName,
+      processingTime: processingTime,
+      timestamp: new Date().toISOString()
     });
   } catch (error) {
-    // Handle validation errors
-    if (error.name === 'ValidationError') {
-      return res.status(400).json({ 
-        message: 'Validation error', 
-        error: error.message 
-      });
-    }
-    
-    res.status(500).json({ 
-      message: 'Error creating items', 
-      error: error.message 
+    console.error(`[${process.env.HOSTNAME}] Bulk request error:`, error);
+    res.status(500).json({
+      success: false,
+      message: 'Error creating items',
+      error: error.message,
+      podName: process.env.HOSTNAME || 'unknown-pod',
+      timestamp: new Date().toISOString()
     });
   }
 });

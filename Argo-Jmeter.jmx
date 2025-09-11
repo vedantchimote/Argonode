@@ -1,0 +1,1029 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jmeterTestPlan version="1.2" properties="5.0" jmeter="5.6.3">
+  <hashTree>
+    <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="Test Plan">
+      <elementProp name="TestPlan.user_defined_variables" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+        <collectionProp name="Arguments.arguments"/>
+      </elementProp>
+    </TestPlan>
+    <hashTree>
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="Thread Group">
+        <intProp name="ThreadGroup.num_threads">1</intProp>
+        <intProp name="ThreadGroup.ramp_time">5</intProp>
+        <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
+        <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Loop Controller">
+          <stringProp name="LoopController.loops">5</stringProp>
+          <boolProp name="LoopController.continue_forever">false</boolProp>
+        </elementProp>
+      </ThreadGroup>
+      <hashTree>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="POST Items Local" enabled="false">
+          <stringProp name="HTTPSampler.domain">localhost</stringProp>
+          <stringProp name="HTTPSampler.port">4000</stringProp>
+          <stringProp name="HTTPSampler.path">/api/items</stringProp>
+          <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+          <stringProp name="HTTPSampler.method">POST</stringProp>
+          <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+          <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+            <collectionProp name="Arguments.arguments">
+              <elementProp name="name" elementType="HTTPArgument">
+                <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                <stringProp name="Argument.value">Wireless Charging Pad</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+                <boolProp name="HTTPArgument.use_equals">true</boolProp>
+                <stringProp name="Argument.name">name</stringProp>
+              </elementProp>
+              <elementProp name="description" elementType="HTTPArgument">
+                <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                <stringProp name="Argument.value">Fast wireless charger compatible with iPhone and Android devices.</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+                <boolProp name="HTTPArgument.use_equals">true</boolProp>
+                <stringProp name="Argument.name">description</stringProp>
+              </elementProp>
+            </collectionProp>
+          </elementProp>
+        </HTTPSamplerProxy>
+        <hashTree/>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="POST Items Argo" enabled="false">
+          <stringProp name="HTTPSampler.domain">10.208.39.158</stringProp>
+          <stringProp name="HTTPSampler.port">31635</stringProp>
+          <stringProp name="HTTPSampler.path">/api/items</stringProp>
+          <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+          <stringProp name="HTTPSampler.method">POST</stringProp>
+          <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+          <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+            <collectionProp name="Arguments.arguments">
+              <elementProp name="name" elementType="HTTPArgument">
+                <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                <stringProp name="Argument.value">Wireless Charging Pad</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+                <boolProp name="HTTPArgument.use_equals">true</boolProp>
+                <stringProp name="Argument.name">name</stringProp>
+              </elementProp>
+              <elementProp name="description" elementType="HTTPArgument">
+                <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                <stringProp name="Argument.value">Fast wireless charger compatible with iPhone and Android devices.</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+                <boolProp name="HTTPArgument.use_equals">true</boolProp>
+                <stringProp name="Argument.name">description</stringProp>
+              </elementProp>
+            </collectionProp>
+          </elementProp>
+        </HTTPSamplerProxy>
+        <hashTree/>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="GET Items Local" enabled="false">
+          <stringProp name="HTTPSampler.domain">localhost</stringProp>
+          <stringProp name="HTTPSampler.port">4000</stringProp>
+          <stringProp name="HTTPSampler.path">/api/items</stringProp>
+          <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+          <stringProp name="HTTPSampler.method">GET</stringProp>
+          <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+          <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+            <collectionProp name="Arguments.arguments"/>
+          </elementProp>
+        </HTTPSamplerProxy>
+        <hashTree/>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="GET Items Argo" enabled="false">
+          <stringProp name="HTTPSampler.domain">10.208.39.158</stringProp>
+          <stringProp name="HTTPSampler.port">31635</stringProp>
+          <stringProp name="HTTPSampler.path">/api/items</stringProp>
+          <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+          <stringProp name="HTTPSampler.method">GET</stringProp>
+          <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+          <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+            <collectionProp name="Arguments.arguments"/>
+          </elementProp>
+        </HTTPSamplerProxy>
+        <hashTree/>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="DELETE Items Local" enabled="false">
+          <stringProp name="HTTPSampler.domain">localhost</stringProp>
+          <stringProp name="HTTPSampler.port">4000</stringProp>
+          <stringProp name="HTTPSampler.path">/api/items</stringProp>
+          <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+          <stringProp name="HTTPSampler.method">DELETE</stringProp>
+          <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+          <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+            <collectionProp name="Arguments.arguments"/>
+          </elementProp>
+        </HTTPSamplerProxy>
+        <hashTree/>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="DELETE Items Argo" enabled="false">
+          <stringProp name="HTTPSampler.domain">10.208.39.158</stringProp>
+          <stringProp name="HTTPSampler.port">31635</stringProp>
+          <stringProp name="HTTPSampler.path">/api/items</stringProp>
+          <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+          <stringProp name="HTTPSampler.method">DELETE</stringProp>
+          <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+          <boolProp name="HTTPSampler.postBodyRaw">false</boolProp>
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments" guiclass="HTTPArgumentsPanel" testclass="Arguments" testname="User Defined Variables">
+            <collectionProp name="Arguments.arguments"/>
+          </elementProp>
+        </HTTPSamplerProxy>
+        <hashTree/>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="POST Bulk Items Local">
+          <stringProp name="HTTPSampler.domain">localhost</stringProp>
+          <stringProp name="HTTPSampler.port">4000</stringProp>
+          <stringProp name="HTTPSampler.path">/api/items/bulk</stringProp>
+          <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+          <stringProp name="HTTPSampler.method">POST</stringProp>
+          <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+          <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+            <collectionProp name="Arguments.arguments">
+              <elementProp name="" elementType="HTTPArgument">
+                <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                <stringProp name="Argument.value">{&#xd;
+  &quot;items&quot;: [&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Laptop Computer&quot;,&#xd;
+      &quot;description&quot;: &quot;High-performance laptop for professional work and gaming&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Wireless Headphones&quot;,&#xd;
+      &quot;description&quot;: &quot;Noise-canceling Bluetooth headphones with premium sound quality&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Coffee Maker&quot;,&#xd;
+      &quot;description&quot;: &quot;Programmable drip coffee maker with thermal carafe&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Smartphone&quot;,&#xd;
+      &quot;description&quot;: &quot;Latest generation smartphone with advanced camera system&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Office Chair&quot;,&#xd;
+      &quot;description&quot;: &quot;Ergonomic office chair with lumbar support and adjustable height&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Standing Desk&quot;,&#xd;
+      &quot;description&quot;: &quot;Height-adjustable standing desk for improved workplace ergonomics&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Wireless Mouse&quot;,&#xd;
+      &quot;description&quot;: &quot;Precision wireless mouse with customizable buttons&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Mechanical Keyboard&quot;,&#xd;
+      &quot;description&quot;: &quot;RGB backlit mechanical keyboard with tactile switches&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Monitor&quot;,&#xd;
+      &quot;description&quot;: &quot;4K ultra-wide monitor for enhanced productivity&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Tablet&quot;,&#xd;
+      &quot;description&quot;: &quot;Lightweight tablet perfect for reading and note-taking&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Fitness Tracker&quot;,&#xd;
+      &quot;description&quot;: &quot;Waterproof fitness tracker with heart rate monitoring&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Bluetooth Speaker&quot;,&#xd;
+      &quot;description&quot;: &quot;Portable Bluetooth speaker with 360-degree sound&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Electric Toothbrush&quot;,&#xd;
+      &quot;description&quot;: &quot;Smart electric toothbrush with multiple cleaning modes&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Air Purifier&quot;,&#xd;
+      &quot;description&quot;: &quot;HEPA air purifier for removing allergens and pollutants&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Robot Vacuum&quot;,&#xd;
+      &quot;description&quot;: &quot;Smart robot vacuum with mapping and scheduling features&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Instant Pot&quot;,&#xd;
+      &quot;description&quot;: &quot;Multi-functional pressure cooker for quick and healthy meals&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Yoga Mat&quot;,&#xd;
+      &quot;description&quot;: &quot;Non-slip yoga mat with extra cushioning for comfort&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Water Bottle&quot;,&#xd;
+      &quot;description&quot;: &quot;Insulated stainless steel water bottle that keeps drinks cold for 24 hours&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Backpack&quot;,&#xd;
+      &quot;description&quot;: &quot;Durable travel backpack with multiple compartments and laptop sleeve&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Desk Lamp&quot;,&#xd;
+      &quot;description&quot;: &quot;LED desk lamp with adjustable brightness and color temperature&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Power Bank&quot;,&#xd;
+      &quot;description&quot;: &quot;High-capacity portable charger with fast charging technology&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Wireless Charger&quot;,&#xd;
+      &quot;description&quot;: &quot;Qi-compatible wireless charging pad for smartphones&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Smart Watch&quot;,&#xd;
+      &quot;description&quot;: &quot;Feature-rich smartwatch with health monitoring and GPS&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Noise Machine&quot;,&#xd;
+      &quot;description&quot;: &quot;White noise machine for better sleep and concentration&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Essential Oil Diffuser&quot;,&#xd;
+      &quot;description&quot;: &quot;Ultrasonic aromatherapy diffuser with color-changing LED lights&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Blender&quot;,&#xd;
+      &quot;description&quot;: &quot;High-speed blender perfect for smoothies and protein shakes&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Air Fryer&quot;,&#xd;
+      &quot;description&quot;: &quot;Compact air fryer for healthier cooking with less oil&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Electric Kettle&quot;,&#xd;
+      &quot;description&quot;: &quot;Fast-boiling electric kettle with temperature control&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Humidifier&quot;,&#xd;
+      &quot;description&quot;: &quot;Cool mist humidifier for maintaining optimal indoor humidity&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Reading Light&quot;,&#xd;
+      &quot;description&quot;: &quot;Clip-on LED reading light with adjustable brightness&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Portable Hard Drive&quot;,&#xd;
+      &quot;description&quot;: &quot;1TB external hard drive for backup and file storage&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;USB Hub&quot;,&#xd;
+      &quot;description&quot;: &quot;7-port USB hub with individual power switches&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Cable Organizer&quot;,&#xd;
+      &quot;description&quot;: &quot;Desktop cable management system to reduce clutter&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Phone Stand&quot;,&#xd;
+      &quot;description&quot;: &quot;Adjustable phone stand for hands-free viewing&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Laptop Stand&quot;,&#xd;
+      &quot;description&quot;: &quot;Aluminum laptop stand for improved ergonomics and cooling&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Webcam&quot;,&#xd;
+      &quot;description&quot;: &quot;HD webcam with auto-focus for video conferencing&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Microphone&quot;,&#xd;
+      &quot;description&quot;: &quot;USB condenser microphone for podcasting and streaming&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Gaming Controller&quot;,&#xd;
+      &quot;description&quot;: &quot;Wireless gaming controller compatible with PC and console&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;VR Headset&quot;,&#xd;
+      &quot;description&quot;: &quot;Virtual reality headset for immersive gaming experiences&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Smart Thermostat&quot;,&#xd;
+      &quot;description&quot;: &quot;Programmable smart thermostat with energy-saving features&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Security Camera&quot;,&#xd;
+      &quot;description&quot;: &quot;Wireless security camera with night vision and motion detection&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Smart Doorbell&quot;,&#xd;
+      &quot;description&quot;: &quot;Video doorbell with two-way audio and smartphone alerts&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;LED Strip Lights&quot;,&#xd;
+      &quot;description&quot;: &quot;Color-changing LED strip lights with remote control&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Smart Bulb&quot;,&#xd;
+      &quot;description&quot;: &quot;WiFi-enabled smart bulb with dimming and color options&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Surge Protector&quot;,&#xd;
+      &quot;description&quot;: &quot;12-outlet surge protector with USB charging ports&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Extension Cord&quot;,&#xd;
+      &quot;description&quot;: &quot;Heavy-duty extension cord with multiple outlets&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Tool Set&quot;,&#xd;
+      &quot;description&quot;: &quot;Complete screwdriver set for electronics and household repairs&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;First Aid Kit&quot;,&#xd;
+      &quot;description&quot;: &quot;Comprehensive first aid kit for home and travel emergencies&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Flashlight&quot;,&#xd;
+      &quot;description&quot;: &quot;Rechargeable LED flashlight with multiple brightness settings&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Multitool&quot;,&#xd;
+      &quot;description&quot;: &quot;Compact multitool with knife, pliers, and screwdrivers&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Portable Fan&quot;,&#xd;
+      &quot;description&quot;: &quot;USB-powered desk fan with adjustable speed settings&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Space Heater&quot;,&#xd;
+      &quot;description&quot;: &quot;Compact electric heater with safety features and timer&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Dehumidifier&quot;,&#xd;
+      &quot;description&quot;: &quot;Energy-efficient dehumidifier for moisture control&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Alarm Clock&quot;,&#xd;
+      &quot;description&quot;: &quot;Digital alarm clock with sunrise simulation and nature sounds&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Picture Frame&quot;,&#xd;
+      &quot;description&quot;: &quot;Digital photo frame with WiFi connectivity and cloud storage&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Bookshelf&quot;,&#xd;
+      &quot;description&quot;: &quot;5-tier wooden bookshelf for organizing books and decor&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Storage Bins&quot;,&#xd;
+      &quot;description&quot;: &quot;Set of clear plastic storage bins with secure lids&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Hangers&quot;,&#xd;
+      &quot;description&quot;: &quot;Velvet hangers that save space and prevent clothes from slipping&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Laundry Basket&quot;,&#xd;
+      &quot;description&quot;: &quot;Collapsible laundry basket with handles for easy transport&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Iron&quot;,&#xd;
+      &quot;description&quot;: &quot;Steam iron with ceramic soleplate and auto shut-off&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Ironing Board&quot;,&#xd;
+      &quot;description&quot;: &quot;Adjustable height ironing board with heat-resistant cover&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Vacuum Cleaner&quot;,&#xd;
+      &quot;description&quot;: &quot;Bagless upright vacuum with HEPA filtration&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Mop&quot;,&#xd;
+      &quot;description&quot;: &quot;Microfiber spray mop with reusable cleaning pads&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Cleaning Supplies&quot;,&#xd;
+      &quot;description&quot;: &quot;All-purpose cleaning kit with eco-friendly products&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Trash Can&quot;,&#xd;
+      &quot;description&quot;: &quot;Touchless automatic trash can with odor control&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Recycling Bin&quot;,&#xd;
+      &quot;description&quot;: &quot;Multi-compartment recycling bin for sorting waste&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Kitchen Scale&quot;,&#xd;
+      &quot;description&quot;: &quot;Digital kitchen scale with precise measurements for cooking&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Cutting Board&quot;,&#xd;
+      &quot;description&quot;: &quot;Bamboo cutting board set with juice groove and handles&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Knife Set&quot;,&#xd;
+      &quot;description&quot;: &quot;Professional chef knife set with magnetic block&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Mixing Bowls&quot;,&#xd;
+      &quot;description&quot;: &quot;Stainless steel mixing bowl set with non-slip bases&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Measuring Cups&quot;,&#xd;
+      &quot;description&quot;: &quot;Nesting measuring cups and spoons set&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Can Opener&quot;,&#xd;
+      &quot;description&quot;: &quot;Electric can opener with magnetic lid holder&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Food Processor&quot;,&#xd;
+      &quot;description&quot;: &quot;Multi-function food processor for chopping and mixing&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Toaster&quot;,&#xd;
+      &quot;description&quot;: &quot;4-slice toaster with multiple browning settings&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Microwave&quot;,&#xd;
+      &quot;description&quot;: &quot;Countertop microwave with sensor cooking technology&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Rice Cooker&quot;,&#xd;
+      &quot;description&quot;: &quot;Programmable rice cooker with steaming basket&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Slow Cooker&quot;,&#xd;
+      &quot;description&quot;: &quot;6-quart slow cooker with programmable timer&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Grill Pan&quot;,&#xd;
+      &quot;description&quot;: &quot;Non-stick grill pan for indoor grilling&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Baking Sheet&quot;,&#xd;
+      &quot;description&quot;: &quot;Heavy-duty aluminum baking sheet set&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Muffin Pan&quot;,&#xd;
+      &quot;description&quot;: &quot;Non-stick 12-cup muffin pan for baking&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Casserole Dish&quot;,&#xd;
+      &quot;description&quot;: &quot;Glass casserole dish with lid for oven cooking&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Storage Containers&quot;,&#xd;
+      &quot;description&quot;: &quot;Glass food storage containers with airtight lids&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Lunch Box&quot;,&#xd;
+      &quot;description&quot;: &quot;Insulated lunch box with multiple compartments&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Thermos&quot;,&#xd;
+      &quot;description&quot;: &quot;Vacuum-insulated thermos for hot and cold beverages&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Travel Mug&quot;,&#xd;
+      &quot;description&quot;: &quot;Leak-proof travel mug with temperature retention&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Reusable Bags&quot;,&#xd;
+      &quot;description&quot;: &quot;Set of eco-friendly reusable shopping bags&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Cooler&quot;,&#xd;
+      &quot;description&quot;: &quot;Portable cooler for outdoor activities and picnics&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Camping Chair&quot;,&#xd;
+      &quot;description&quot;: &quot;Lightweight folding chair for camping and outdoor events&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Sleeping Bag&quot;,&#xd;
+      &quot;description&quot;: &quot;All-season sleeping bag with compression sack&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Tent&quot;,&#xd;
+      &quot;description&quot;: &quot;4-person waterproof tent with easy setup&quot;&#xd;
+    }&#xd;
+    ]&#xd;
+}&#xd;
+</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+              </elementProp>
+            </collectionProp>
+          </elementProp>
+        </HTTPSamplerProxy>
+        <hashTree>
+          <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="HTTP Header Manager">
+            <collectionProp name="HeaderManager.headers">
+              <elementProp name="" elementType="Header">
+                <stringProp name="Header.name">Content-Type</stringProp>
+                <stringProp name="Header.value">application/json</stringProp>
+              </elementProp>
+            </collectionProp>
+          </HeaderManager>
+          <hashTree/>
+        </hashTree>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="POST Bulk Items Argo">
+          <stringProp name="HTTPSampler.domain">10.208.39.158</stringProp>
+          <stringProp name="HTTPSampler.port">31635</stringProp>
+          <stringProp name="HTTPSampler.path">/api/items/bulk</stringProp>
+          <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
+          <stringProp name="HTTPSampler.method">POST</stringProp>
+          <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+          <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+            <collectionProp name="Arguments.arguments">
+              <elementProp name="" elementType="HTTPArgument">
+                <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                <stringProp name="Argument.value">{&#xd;
+  &quot;items&quot;: [&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Laptop Computer&quot;,&#xd;
+      &quot;description&quot;: &quot;High-performance laptop for professional work and gaming&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Wireless Headphones&quot;,&#xd;
+      &quot;description&quot;: &quot;Noise-canceling Bluetooth headphones with premium sound quality&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Coffee Maker&quot;,&#xd;
+      &quot;description&quot;: &quot;Programmable drip coffee maker with thermal carafe&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Smartphone&quot;,&#xd;
+      &quot;description&quot;: &quot;Latest generation smartphone with advanced camera system&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Office Chair&quot;,&#xd;
+      &quot;description&quot;: &quot;Ergonomic office chair with lumbar support and adjustable height&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Standing Desk&quot;,&#xd;
+      &quot;description&quot;: &quot;Height-adjustable standing desk for improved workplace ergonomics&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Wireless Mouse&quot;,&#xd;
+      &quot;description&quot;: &quot;Precision wireless mouse with customizable buttons&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Mechanical Keyboard&quot;,&#xd;
+      &quot;description&quot;: &quot;RGB backlit mechanical keyboard with tactile switches&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Monitor&quot;,&#xd;
+      &quot;description&quot;: &quot;4K ultra-wide monitor for enhanced productivity&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Tablet&quot;,&#xd;
+      &quot;description&quot;: &quot;Lightweight tablet perfect for reading and note-taking&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Fitness Tracker&quot;,&#xd;
+      &quot;description&quot;: &quot;Waterproof fitness tracker with heart rate monitoring&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Bluetooth Speaker&quot;,&#xd;
+      &quot;description&quot;: &quot;Portable Bluetooth speaker with 360-degree sound&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Electric Toothbrush&quot;,&#xd;
+      &quot;description&quot;: &quot;Smart electric toothbrush with multiple cleaning modes&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Air Purifier&quot;,&#xd;
+      &quot;description&quot;: &quot;HEPA air purifier for removing allergens and pollutants&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Robot Vacuum&quot;,&#xd;
+      &quot;description&quot;: &quot;Smart robot vacuum with mapping and scheduling features&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Instant Pot&quot;,&#xd;
+      &quot;description&quot;: &quot;Multi-functional pressure cooker for quick and healthy meals&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Yoga Mat&quot;,&#xd;
+      &quot;description&quot;: &quot;Non-slip yoga mat with extra cushioning for comfort&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Water Bottle&quot;,&#xd;
+      &quot;description&quot;: &quot;Insulated stainless steel water bottle that keeps drinks cold for 24 hours&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Backpack&quot;,&#xd;
+      &quot;description&quot;: &quot;Durable travel backpack with multiple compartments and laptop sleeve&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Desk Lamp&quot;,&#xd;
+      &quot;description&quot;: &quot;LED desk lamp with adjustable brightness and color temperature&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Power Bank&quot;,&#xd;
+      &quot;description&quot;: &quot;High-capacity portable charger with fast charging technology&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Wireless Charger&quot;,&#xd;
+      &quot;description&quot;: &quot;Qi-compatible wireless charging pad for smartphones&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Smart Watch&quot;,&#xd;
+      &quot;description&quot;: &quot;Feature-rich smartwatch with health monitoring and GPS&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Noise Machine&quot;,&#xd;
+      &quot;description&quot;: &quot;White noise machine for better sleep and concentration&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Essential Oil Diffuser&quot;,&#xd;
+      &quot;description&quot;: &quot;Ultrasonic aromatherapy diffuser with color-changing LED lights&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Blender&quot;,&#xd;
+      &quot;description&quot;: &quot;High-speed blender perfect for smoothies and protein shakes&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Air Fryer&quot;,&#xd;
+      &quot;description&quot;: &quot;Compact air fryer for healthier cooking with less oil&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Electric Kettle&quot;,&#xd;
+      &quot;description&quot;: &quot;Fast-boiling electric kettle with temperature control&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Humidifier&quot;,&#xd;
+      &quot;description&quot;: &quot;Cool mist humidifier for maintaining optimal indoor humidity&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Reading Light&quot;,&#xd;
+      &quot;description&quot;: &quot;Clip-on LED reading light with adjustable brightness&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Portable Hard Drive&quot;,&#xd;
+      &quot;description&quot;: &quot;1TB external hard drive for backup and file storage&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;USB Hub&quot;,&#xd;
+      &quot;description&quot;: &quot;7-port USB hub with individual power switches&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Cable Organizer&quot;,&#xd;
+      &quot;description&quot;: &quot;Desktop cable management system to reduce clutter&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Phone Stand&quot;,&#xd;
+      &quot;description&quot;: &quot;Adjustable phone stand for hands-free viewing&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Laptop Stand&quot;,&#xd;
+      &quot;description&quot;: &quot;Aluminum laptop stand for improved ergonomics and cooling&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Webcam&quot;,&#xd;
+      &quot;description&quot;: &quot;HD webcam with auto-focus for video conferencing&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Microphone&quot;,&#xd;
+      &quot;description&quot;: &quot;USB condenser microphone for podcasting and streaming&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Gaming Controller&quot;,&#xd;
+      &quot;description&quot;: &quot;Wireless gaming controller compatible with PC and console&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;VR Headset&quot;,&#xd;
+      &quot;description&quot;: &quot;Virtual reality headset for immersive gaming experiences&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Smart Thermostat&quot;,&#xd;
+      &quot;description&quot;: &quot;Programmable smart thermostat with energy-saving features&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Security Camera&quot;,&#xd;
+      &quot;description&quot;: &quot;Wireless security camera with night vision and motion detection&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Smart Doorbell&quot;,&#xd;
+      &quot;description&quot;: &quot;Video doorbell with two-way audio and smartphone alerts&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;LED Strip Lights&quot;,&#xd;
+      &quot;description&quot;: &quot;Color-changing LED strip lights with remote control&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Smart Bulb&quot;,&#xd;
+      &quot;description&quot;: &quot;WiFi-enabled smart bulb with dimming and color options&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Surge Protector&quot;,&#xd;
+      &quot;description&quot;: &quot;12-outlet surge protector with USB charging ports&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Extension Cord&quot;,&#xd;
+      &quot;description&quot;: &quot;Heavy-duty extension cord with multiple outlets&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Tool Set&quot;,&#xd;
+      &quot;description&quot;: &quot;Complete screwdriver set for electronics and household repairs&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;First Aid Kit&quot;,&#xd;
+      &quot;description&quot;: &quot;Comprehensive first aid kit for home and travel emergencies&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Flashlight&quot;,&#xd;
+      &quot;description&quot;: &quot;Rechargeable LED flashlight with multiple brightness settings&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Multitool&quot;,&#xd;
+      &quot;description&quot;: &quot;Compact multitool with knife, pliers, and screwdrivers&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Portable Fan&quot;,&#xd;
+      &quot;description&quot;: &quot;USB-powered desk fan with adjustable speed settings&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Space Heater&quot;,&#xd;
+      &quot;description&quot;: &quot;Compact electric heater with safety features and timer&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Dehumidifier&quot;,&#xd;
+      &quot;description&quot;: &quot;Energy-efficient dehumidifier for moisture control&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Alarm Clock&quot;,&#xd;
+      &quot;description&quot;: &quot;Digital alarm clock with sunrise simulation and nature sounds&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Picture Frame&quot;,&#xd;
+      &quot;description&quot;: &quot;Digital photo frame with WiFi connectivity and cloud storage&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Bookshelf&quot;,&#xd;
+      &quot;description&quot;: &quot;5-tier wooden bookshelf for organizing books and decor&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Storage Bins&quot;,&#xd;
+      &quot;description&quot;: &quot;Set of clear plastic storage bins with secure lids&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Hangers&quot;,&#xd;
+      &quot;description&quot;: &quot;Velvet hangers that save space and prevent clothes from slipping&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Laundry Basket&quot;,&#xd;
+      &quot;description&quot;: &quot;Collapsible laundry basket with handles for easy transport&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Iron&quot;,&#xd;
+      &quot;description&quot;: &quot;Steam iron with ceramic soleplate and auto shut-off&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Ironing Board&quot;,&#xd;
+      &quot;description&quot;: &quot;Adjustable height ironing board with heat-resistant cover&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Vacuum Cleaner&quot;,&#xd;
+      &quot;description&quot;: &quot;Bagless upright vacuum with HEPA filtration&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Mop&quot;,&#xd;
+      &quot;description&quot;: &quot;Microfiber spray mop with reusable cleaning pads&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Cleaning Supplies&quot;,&#xd;
+      &quot;description&quot;: &quot;All-purpose cleaning kit with eco-friendly products&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Trash Can&quot;,&#xd;
+      &quot;description&quot;: &quot;Touchless automatic trash can with odor control&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Recycling Bin&quot;,&#xd;
+      &quot;description&quot;: &quot;Multi-compartment recycling bin for sorting waste&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Kitchen Scale&quot;,&#xd;
+      &quot;description&quot;: &quot;Digital kitchen scale with precise measurements for cooking&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Cutting Board&quot;,&#xd;
+      &quot;description&quot;: &quot;Bamboo cutting board set with juice groove and handles&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Knife Set&quot;,&#xd;
+      &quot;description&quot;: &quot;Professional chef knife set with magnetic block&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Mixing Bowls&quot;,&#xd;
+      &quot;description&quot;: &quot;Stainless steel mixing bowl set with non-slip bases&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Measuring Cups&quot;,&#xd;
+      &quot;description&quot;: &quot;Nesting measuring cups and spoons set&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Can Opener&quot;,&#xd;
+      &quot;description&quot;: &quot;Electric can opener with magnetic lid holder&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Food Processor&quot;,&#xd;
+      &quot;description&quot;: &quot;Multi-function food processor for chopping and mixing&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Toaster&quot;,&#xd;
+      &quot;description&quot;: &quot;4-slice toaster with multiple browning settings&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Microwave&quot;,&#xd;
+      &quot;description&quot;: &quot;Countertop microwave with sensor cooking technology&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Rice Cooker&quot;,&#xd;
+      &quot;description&quot;: &quot;Programmable rice cooker with steaming basket&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Slow Cooker&quot;,&#xd;
+      &quot;description&quot;: &quot;6-quart slow cooker with programmable timer&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Grill Pan&quot;,&#xd;
+      &quot;description&quot;: &quot;Non-stick grill pan for indoor grilling&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Baking Sheet&quot;,&#xd;
+      &quot;description&quot;: &quot;Heavy-duty aluminum baking sheet set&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Muffin Pan&quot;,&#xd;
+      &quot;description&quot;: &quot;Non-stick 12-cup muffin pan for baking&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Casserole Dish&quot;,&#xd;
+      &quot;description&quot;: &quot;Glass casserole dish with lid for oven cooking&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Storage Containers&quot;,&#xd;
+      &quot;description&quot;: &quot;Glass food storage containers with airtight lids&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Lunch Box&quot;,&#xd;
+      &quot;description&quot;: &quot;Insulated lunch box with multiple compartments&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Thermos&quot;,&#xd;
+      &quot;description&quot;: &quot;Vacuum-insulated thermos for hot and cold beverages&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Travel Mug&quot;,&#xd;
+      &quot;description&quot;: &quot;Leak-proof travel mug with temperature retention&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Reusable Bags&quot;,&#xd;
+      &quot;description&quot;: &quot;Set of eco-friendly reusable shopping bags&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Cooler&quot;,&#xd;
+      &quot;description&quot;: &quot;Portable cooler for outdoor activities and picnics&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Camping Chair&quot;,&#xd;
+      &quot;description&quot;: &quot;Lightweight folding chair for camping and outdoor events&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Sleeping Bag&quot;,&#xd;
+      &quot;description&quot;: &quot;All-season sleeping bag with compression sack&quot;&#xd;
+    },&#xd;
+    {&#xd;
+      &quot;name&quot;: &quot;Tent&quot;,&#xd;
+      &quot;description&quot;: &quot;4-person waterproof tent with easy setup&quot;&#xd;
+    }&#xd;
+    ]&#xd;
+}&#xd;
+</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+              </elementProp>
+            </collectionProp>
+          </elementProp>
+        </HTTPSamplerProxy>
+        <hashTree>
+          <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="HTTP Header Manager">
+            <collectionProp name="HeaderManager.headers">
+              <elementProp name="" elementType="Header">
+                <stringProp name="Header.name">Content-Type</stringProp>
+                <stringProp name="Header.value">application/json</stringProp>
+              </elementProp>
+            </collectionProp>
+          </HeaderManager>
+          <hashTree/>
+        </hashTree>
+        <ResultCollector guiclass="ViewResultsFullVisualizer" testclass="ResultCollector" testname="View Results Tree">
+          <boolProp name="ResultCollector.error_logging">false</boolProp>
+          <objProp>
+            <name>saveConfig</name>
+            <value class="SampleSaveConfiguration">
+              <time>true</time>
+              <latency>true</latency>
+              <timestamp>true</timestamp>
+              <success>true</success>
+              <label>true</label>
+              <code>true</code>
+              <message>true</message>
+              <threadName>true</threadName>
+              <dataType>true</dataType>
+              <encoding>false</encoding>
+              <assertions>true</assertions>
+              <subresults>true</subresults>
+              <responseData>false</responseData>
+              <samplerData>false</samplerData>
+              <xml>false</xml>
+              <fieldNames>true</fieldNames>
+              <responseHeaders>false</responseHeaders>
+              <requestHeaders>false</requestHeaders>
+              <responseDataOnError>false</responseDataOnError>
+              <saveAssertionResultsFailureMessage>true</saveAssertionResultsFailureMessage>
+              <assertionsResultsToSave>0</assertionsResultsToSave>
+              <bytes>true</bytes>
+              <sentBytes>true</sentBytes>
+              <url>true</url>
+              <threadCounts>true</threadCounts>
+              <idleTime>true</idleTime>
+              <connectTime>true</connectTime>
+            </value>
+          </objProp>
+          <stringProp name="filename"></stringProp>
+        </ResultCollector>
+        <hashTree/>
+        <ResultCollector guiclass="SummaryReport" testclass="ResultCollector" testname="Summary Report">
+          <boolProp name="ResultCollector.error_logging">false</boolProp>
+          <objProp>
+            <name>saveConfig</name>
+            <value class="SampleSaveConfiguration">
+              <time>true</time>
+              <latency>true</latency>
+              <timestamp>true</timestamp>
+              <success>true</success>
+              <label>true</label>
+              <code>true</code>
+              <message>true</message>
+              <threadName>true</threadName>
+              <dataType>true</dataType>
+              <encoding>false</encoding>
+              <assertions>true</assertions>
+              <subresults>true</subresults>
+              <responseData>false</responseData>
+              <samplerData>false</samplerData>
+              <xml>false</xml>
+              <fieldNames>true</fieldNames>
+              <responseHeaders>false</responseHeaders>
+              <requestHeaders>false</requestHeaders>
+              <responseDataOnError>false</responseDataOnError>
+              <saveAssertionResultsFailureMessage>true</saveAssertionResultsFailureMessage>
+              <assertionsResultsToSave>0</assertionsResultsToSave>
+              <bytes>true</bytes>
+              <sentBytes>true</sentBytes>
+              <url>true</url>
+              <threadCounts>true</threadCounts>
+              <idleTime>true</idleTime>
+              <connectTime>true</connectTime>
+            </value>
+          </objProp>
+          <stringProp name="filename"></stringProp>
+        </ResultCollector>
+        <hashTree/>
+        <ResultCollector guiclass="StatVisualizer" testclass="ResultCollector" testname="Aggregate Report">
+          <boolProp name="ResultCollector.error_logging">false</boolProp>
+          <objProp>
+            <name>saveConfig</name>
+            <value class="SampleSaveConfiguration">
+              <time>true</time>
+              <latency>true</latency>
+              <timestamp>true</timestamp>
+              <success>true</success>
+              <label>true</label>
+              <code>true</code>
+              <message>true</message>
+              <threadName>true</threadName>
+              <dataType>true</dataType>
+              <encoding>false</encoding>
+              <assertions>true</assertions>
+              <subresults>true</subresults>
+              <responseData>false</responseData>
+              <samplerData>false</samplerData>
+              <xml>false</xml>
+              <fieldNames>true</fieldNames>
+              <responseHeaders>false</responseHeaders>
+              <requestHeaders>false</requestHeaders>
+              <responseDataOnError>false</responseDataOnError>
+              <saveAssertionResultsFailureMessage>true</saveAssertionResultsFailureMessage>
+              <assertionsResultsToSave>0</assertionsResultsToSave>
+              <bytes>true</bytes>
+              <sentBytes>true</sentBytes>
+              <url>true</url>
+              <threadCounts>true</threadCounts>
+              <idleTime>true</idleTime>
+              <connectTime>true</connectTime>
+            </value>
+          </objProp>
+          <stringProp name="filename"></stringProp>
+        </ResultCollector>
+        <hashTree/>
+      </hashTree>
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>
