@@ -1,4 +1,3 @@
-
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -11,8 +10,12 @@ data:
       evaluation_interval: 15s
 
     rule_files:
-      # - "first_rules.yml"
-      # - "second_rules.yml"
+      - "/etc/prometheus/alert_rules.yml"
+
+    alerting:
+      alertmanagers:
+        - static_configs:
+            - targets: []
 
     scrape_configs:
       # Prometheus itself
@@ -20,34 +23,87 @@ data:
         static_configs:
           - targets: ['localhost:9090']
 
-      # ArgoNode application
-      - job_name: 'argonode'
+      # ArgoNode application - Pod discovery
+      - job_name: 'argonode-pods'
         kubernetes_sd_configs:
           - role: pod
             namespaces:
               names:
                 - argonode
         relabel_configs:
-          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+          # Keep only pods with app=argonode label
+          - source_labels: [__meta_kubernetes_pod_label_app]
             action: keep
-            regex: true
+            regex: argonode
+          # Keep only pods that are running
+          - source_labels: [__meta_kubernetes_pod_phase]
+            action: keep
+            regex: Running
+          # Set the metrics path
           - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
             action: replace
             target_label: __metrics_path__
             regex: (.+)
-          - source_labels: [__address__, __meta_kubernetes_pod_annotation_prometheus_io_port]
+            replacement: ${1}
+          - target_label: __metrics_path__
+            replacement: /metrics
+          # Set the scrape port
+          - source_labels: [__address__]
             action: replace
-            regex: ([^:]+)(?::\d+)?;(\d+)
-            replacement: $1:$2
             target_label: __address__
-          - action: labelmap
-            regex: __meta_kubernetes_pod_label_(.+)
+            regex: ([^:]+)(?::\d+)?
+            replacement: $1:4000
+          # Add pod name as label
+          - source_labels: [__meta_kubernetes_pod_name]
+            action: replace
+            target_label: pod_name
+          # Add namespace as label
           - source_labels: [__meta_kubernetes_namespace]
             action: replace
             target_label: kubernetes_namespace
-          - source_labels: [__meta_kubernetes_pod_name]
+          # Add all pod labels
+          - action: labelmap
+            regex: __meta_kubernetes_pod_label_(.+)
+
+      # ArgoNode application - Service discovery (backup method)
+      - job_name: 'argonode-service'
+        static_configs:
+          - targets: ['argonode-service.argonode.svc.cluster.local:4000']
+        metrics_path: /metrics
+        scrape_interval: 15s
+        scrape_timeout: 10s
+
+      # ArgoNode application - Direct endpoint discovery
+      - job_name: 'argonode-endpoints'
+        kubernetes_sd_configs:
+          - role: endpoints
+            namespaces:
+              names:
+                - argonode
+        relabel_configs:
+          # Keep only argonode service endpoints
+          - source_labels: [__meta_kubernetes_service_name]
+            action: keep
+            regex: argonode-service
+          # Keep only the main port (4000)
+          - source_labels: [__meta_kubernetes_endpoint_port_number]
+            action: keep
+            regex: 4000
+          # Set metrics path
+          - target_label: __metrics_path__
+            replacement: /metrics
+          # Add service name as label
+          - source_labels: [__meta_kubernetes_service_name]
             action: replace
-            target_label: kubernetes_pod_name
+            target_label: service_name
+          # Add pod name from endpoint
+          - source_labels: [__meta_kubernetes_endpoint_address_target_name]
+            action: replace
+            target_label: pod_name
+          # Add namespace
+          - source_labels: [__meta_kubernetes_namespace]
+            action: replace
+            target_label: kubernetes_namespace
 
       # Kubernetes API server
       - job_name: 'kubernetes-apiservers'
@@ -56,6 +112,7 @@ data:
         scheme: https
         tls_config:
           ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+          insecure_skip_verify: true
         bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
         relabel_configs:
           - source_labels: [__meta_kubernetes_namespace, __meta_kubernetes_service_name, __meta_kubernetes_endpoint_port_name]
@@ -69,38 +126,81 @@ data:
         scheme: https
         tls_config:
           ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+          insecure_skip_verify: true
         bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
         relabel_configs:
           - action: labelmap
             regex: __meta_kubernetes_node_label_(.+)
+          - target_label: __address__
+            replacement: kubernetes.default.svc:443
+          - source_labels: [__meta_kubernetes_node_name]
+            regex: (.+)
+            target_label: __metrics_path__
+            replacement: /api/v1/nodes/${1}/proxy/metrics
 
   alert_rules.yml: |
     groups:
       - name: argonode_alerts
         rules:
           - alert: HighErrorRate
-            expr: rate(argonode_http_requests_total{status_code=~"5.."}[5m]) > 0.1
+            expr: rate(http_requests_total{job=~"argonode.*",status_code=~"5.."}[5m]) > 0.1
             for: 2m
             labels:
               severity: warning
             annotations:
-              summary: "High error rate detected"
-              description: "Error rate is {{ $value }} errors per second"
+              summary: "High error rate detected in ArgoNode"
+              description: "Error rate is {{ $value | humanize }} errors per second for pod {{ $labels.pod_name }}"
 
           - alert: HighResponseTime
-            expr: argonode_http_duration_avg > 2
+            expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{job=~"argonode.*"}[5m])) > 2
             for: 1m
             labels:
               severity: warning
             annotations:
-              summary: "High response time detected"
-              description: "Average response time is {{ $value }} seconds"
+              summary: "High response time detected in ArgoNode"
+              description: "95th percentile response time is {{ $value | humanizeDuration }} for pod {{ $labels.pod_name }}"
 
           - alert: PodDown
-            expr: up{job="argonode-app"} == 0
+            expr: up{job=~"argonode.*"} == 0
             for: 1m
             labels:
               severity: critical
             annotations:
               summary: "ArgoNode pod is down"
-              description: "ArgoNode application pod has been down for more than 1 minute"
+              description: "ArgoNode application pod {{ $labels.pod_name }} has been down for more than 1 minute"
+
+          - alert: HighMemoryUsage
+            expr: process_resident_memory_bytes{job=~"argonode.*"} > 400000000
+            for: 5m
+            labels:
+              severity: warning
+            annotations:
+              summary: "High memory usage in ArgoNode"
+              description: "Memory usage is {{ $value | humanizeBytes }} for pod {{ $labels.pod_name }}"
+
+          - alert: LowRequestRate
+            expr: rate(http_requests_total{job=~"argonode.*"}[5m]) < 0.01
+            for: 5m
+            labels:
+              severity: info
+            annotations:
+              summary: "Low request rate in ArgoNode"
+              description: "Request rate is {{ $value | humanize }} requests per second for pod {{ $labels.pod_name }}"
+
+          - alert: TooManyPods
+            expr: count(up{job=~"argonode.*"} == 1) > 6
+            for: 2m
+            labels:
+              severity: warning
+            annotations:
+              summary: "Too many ArgoNode pods running"
+              description: "{{ $value }} ArgoNode pods are currently running, which is more than expected"
+
+          - alert: TooFewPods
+            expr: count(up{job=~"argonode.*"} == 1) < 2
+            for: 2m
+            labels:
+              severity: critical
+            annotations:
+              summary: "Too few ArgoNode pods running"
+              description: "Only {{ $value }} ArgoNode pods are currently running, which is less than expected minimum of 2"

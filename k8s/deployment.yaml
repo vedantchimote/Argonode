@@ -5,8 +5,14 @@
 #   namespace: argonode
 #   labels:
 #     app: argonode
+#     version: v1.0.0
 # spec:
-#   replicas: 1
+#   replicas: 4  # Increased for better load testing and availability
+#   strategy:
+#     type: RollingUpdate
+#     rollingUpdate:
+#       maxUnavailable: 1      # Only 1 pod unavailable during updates
+#       maxSurge: 1           # Allow 1 extra pod during rolling update
 #   selector:
 #     matchLabels:
 #       app: argonode
@@ -14,6 +20,14 @@
 #     metadata:
 #       labels:
 #         app: argonode
+#         version: v1.0.0
+#       annotations:
+#         # Force pod restart on config changes
+#         kubectl.kubernetes.io/restartedAt: ""
+#         # Prometheus metrics scraping
+#         prometheus.io/scrape: "true"
+#         prometheus.io/port: "4000"
+#         prometheus.io/path: "/metrics"
 #     spec:
 #       imagePullSecrets:
 #       - name: harbor-registry-secret
@@ -23,6 +37,8 @@
 #         imagePullPolicy: Always
 #         ports:
 #         - containerPort: 4000
+#           name: http
+#           protocol: TCP
 #         env:
 #         - name: PORT
 #           value: "4000"
@@ -30,6 +46,11 @@
 #           value: "production"
 #         - name: MONGODB_URI
 #           value: "mongodb://mongodb-service.argonode.svc.cluster.local:27017/argonode"
+#         # Add hostname for pod identification in responses
+#         - name: HOSTNAME
+#           valueFrom:
+#             fieldRef:
+#               fieldPath: metadata.name
 #         resources:
 #           requests:
 #             memory: "256Mi"
@@ -37,18 +58,84 @@
 #           limits:
 #             memory: "512Mi"
 #             cpu: "500m"
+#         # Improved health checks
 #         livenessProbe:
 #           httpGet:
 #             path: /health
 #             port: 4000
+#             scheme: HTTP
 #           initialDelaySeconds: 30
-#           periodSeconds: 30
+#           periodSeconds: 10
+#           timeoutSeconds: 5
+#           failureThreshold: 3
+#           successThreshold: 1
 #         readinessProbe:
 #           httpGet:
 #             path: /health
 #             port: 4000
+#             scheme: HTTP
 #           initialDelaySeconds: 10
-#           periodSeconds: 10
+#           periodSeconds: 5
+#           timeoutSeconds: 3
+#           failureThreshold: 3
+#           successThreshold: 1
+#         # Startup probe for slower startup times
+#         startupProbe:
+#           httpGet:
+#             path: /health
+#             port: 4000
+#             scheme: HTTP
+#           initialDelaySeconds: 10
+#           periodSeconds: 5
+#           timeoutSeconds: 3
+#           failureThreshold: 6
+#           successThreshold: 1
+#         # Graceful shutdown configuration
+#         lifecycle:
+#           preStop:
+#             exec:
+#               command: ["/bin/sh", "-c", "sleep 15"]
+#         # Security context
+#         securityContext:
+#           runAsNonRoot: true
+#           runAsUser: 1001
+#           runAsGroup: 1001
+#           allowPrivilegeEscalation: false
+#           readOnlyRootFilesystem: false
+#           capabilities:
+#             drop:
+#             - ALL
+#       # Pod-level security context
+#       securityContext:
+#         fsGroup: 1001
+#       # Graceful termination
+#       terminationGracePeriodSeconds: 30
+#       # DNS configuration for faster resolution
+#       dnsPolicy: ClusterFirst
+#       dnsConfig:
+#         options:
+#         - name: ndots
+#           value: "2"
+#         - name: edns0
+#       # Node selection (optional)
+#       nodeSelector:
+#         kubernetes.io/os: linux
+#       # Tolerations (if needed)
+#       tolerations: []
+#       # Affinity rules for better distribution
+#       affinity:
+#         podAntiAffinity:
+#           preferredDuringSchedulingIgnoredDuringExecution:
+#           - weight: 100
+#             podAffinityTerm:
+#               labelSelector:
+#                 matchExpressions:
+#                 - key: app
+#                   operator: In
+#                   values:
+#                   - argonode
+#               topologyKey: kubernetes.io/hostname
+
 
 apiVersion: apps/v1
 kind: Deployment
@@ -58,6 +145,7 @@ metadata:
   labels:
     app: argonode
     version: v1.0.0
+    component: backend
 spec:
   replicas: 4  # Increased for better load testing and availability
   strategy:
@@ -73,13 +161,18 @@ spec:
       labels:
         app: argonode
         version: v1.0.0
+        component: backend
       annotations:
         # Force pod restart on config changes
         kubectl.kubernetes.io/restartedAt: ""
-        # Prometheus metrics scraping
+        # Prometheus metrics scraping annotations
         prometheus.io/scrape: "true"
         prometheus.io/port: "4000"
         prometheus.io/path: "/metrics"
+        # Additional monitoring annotations
+        monitoring.coreos.com/scrape: "true"
+        monitoring.coreos.com/port: "4000"
+        monitoring.coreos.com/path: "/metrics"
     spec:
       imagePullSecrets:
       - name: harbor-registry-secret
@@ -103,6 +196,25 @@ spec:
           valueFrom:
             fieldRef:
               fieldPath: metadata.name
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: POD_NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        - name: POD_IP
+          valueFrom:
+            fieldRef:
+              fieldPath: status.podIP
+        # Enable metrics collection
+        - name: ENABLE_METRICS
+          value: "true"
+        - name: METRICS_PORT
+          value: "4000"
+        - name: METRICS_PATH
+          value: "/metrics"
         resources:
           requests:
             memory: "256Mi"
@@ -110,7 +222,7 @@ spec:
           limits:
             memory: "512Mi"
             cpu: "500m"
-        # Improved health checks
+        # Improved health checks with better timing
         livenessProbe:
           httpGet:
             path: /health
@@ -131,35 +243,35 @@ spec:
           timeoutSeconds: 3
           failureThreshold: 3
           successThreshold: 1
-        # Startup probe for slower startup times
+        # Startup probe for slower startup times and metrics endpoint
         startupProbe:
           httpGet:
             path: /health
             port: 4000
             scheme: HTTP
-          initialDelaySeconds: 10
+          initialDelaySeconds: 15
           periodSeconds: 5
           timeoutSeconds: 3
-          failureThreshold: 6
+          failureThreshold: 10
           successThreshold: 1
         # Graceful shutdown configuration
         lifecycle:
           preStop:
             exec:
               command: ["/bin/sh", "-c", "sleep 15"]
-        # Security context
-        securityContext:
-          runAsNonRoot: true
-          runAsUser: 1001
-          runAsGroup: 1001
-          allowPrivilegeEscalation: false
-          readOnlyRootFilesystem: false
-          capabilities:
-            drop:
-            - ALL
-      # Pod-level security context
-      securityContext:
-        fsGroup: 1001
+        # Security context (commented out if causing issues)
+        # securityContext:
+        #   runAsNonRoot: true
+        #   runAsUser: 1001
+        #   runAsGroup: 1001
+        #   allowPrivilegeEscalation: false
+        #   readOnlyRootFilesystem: false
+        #   capabilities:
+        #     drop:
+        #     - ALL
+      # Pod-level security context (commented out if causing issues)
+      # securityContext:
+      #   fsGroup: 1001
       # Graceful termination
       terminationGracePeriodSeconds: 30
       # DNS configuration for faster resolution
@@ -169,12 +281,12 @@ spec:
         - name: ndots
           value: "2"
         - name: edns0
-      # Node selection (optional)
+      # Node selection
       nodeSelector:
         kubernetes.io/os: linux
       # Tolerations (if needed)
       tolerations: []
-      # Affinity rules for better distribution
+      # Affinity rules for better distribution across nodes
       affinity:
         podAntiAffinity:
           preferredDuringSchedulingIgnoredDuringExecution:
@@ -187,3 +299,11 @@ spec:
                   values:
                   - argonode
               topologyKey: kubernetes.io/hostname
+        # Prefer nodes with less memory pressure
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 50
+            preference:
+              matchExpressions:
+              - key: node.kubernetes.io/memory-pressure
+                operator: DoesNotExist
