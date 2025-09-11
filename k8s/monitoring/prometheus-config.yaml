@@ -1,0 +1,73 @@
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-config
+  namespace: argonode
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 15s
+      evaluation_interval: 15s
+
+    rule_files:
+      - "alert_rules.yml"
+
+    scrape_configs:
+      - job_name: 'argonode-app'
+        static_configs:
+          - targets: ['argonode-service:4000']
+        metrics_path: '/metrics'
+        scrape_interval: 10s
+        scrape_timeout: 5s
+
+      - job_name: 'kubernetes-pods'
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces:
+              names:
+                - argonode
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+            action: keep
+            regex: true
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
+            action: replace
+            target_label: __metrics_path__
+            regex: (.+)
+          - source_labels: [__address__, __meta_kubernetes_pod_annotation_prometheus_io_port]
+            action: replace
+            regex: ([^:]+)(?::\d+)?;(\d+)
+            replacement: $1:$2
+            target_label: __address__
+
+  alert_rules.yml: |
+    groups:
+      - name: argonode_alerts
+        rules:
+          - alert: HighErrorRate
+            expr: rate(argonode_http_requests_total{status_code=~"5.."}[5m]) > 0.1
+            for: 2m
+            labels:
+              severity: warning
+            annotations:
+              summary: "High error rate detected"
+              description: "Error rate is {{ $value }} errors per second"
+
+          - alert: HighResponseTime
+            expr: argonode_http_duration_avg > 2
+            for: 1m
+            labels:
+              severity: warning
+            annotations:
+              summary: "High response time detected"
+              description: "Average response time is {{ $value }} seconds"
+
+          - alert: PodDown
+            expr: up{job="argonode-app"} == 0
+            for: 1m
+            labels:
+              severity: critical
+            annotations:
+              summary: "ArgoNode pod is down"
+              description: "ArgoNode application pod has been down for more than 1 minute"

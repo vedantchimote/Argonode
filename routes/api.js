@@ -1,6 +1,9 @@
 const express = require('express');
 const mongoose = require('mongoose');
+const { databaseOperations, databaseOperationDuration, itemsCount } = require('../config/metrics');
 const router = express.Router();
+
+const podName = process.env.HOSTNAME || 'unknown-pod';
 
 // MongoDB connection
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://mongodb-service:27017/argonode';
@@ -28,6 +31,40 @@ const itemSchema = new mongoose.Schema({
 
 const Item = mongoose.model('Item', itemSchema);
 
+// Helper function to track database operations
+const trackDbOperation = async (operation, collection, fn) => {
+  const start = Date.now();
+  try {
+    const result = await fn();
+    const duration = (Date.now() - start) / 1000;
+    
+    databaseOperations.labels(operation, collection, 'success', podName).inc();
+    databaseOperationDuration.labels(operation, collection, podName).observe(duration);
+    
+    return result;
+  } catch (error) {
+    const duration = (Date.now() - start) / 1000;
+    
+    databaseOperations.labels(operation, collection, 'error', podName).inc();
+    databaseOperationDuration.labels(operation, collection, podName).observe(duration);
+    
+    throw error;
+  }
+};
+
+// Update items count periodically
+const updateItemsCount = async () => {
+  try {
+    const count = await Item.countDocuments();
+    itemsCount.set({ pod_name: podName }, count);
+  } catch (error) {
+    console.error('Error updating items count metric:', error);
+  }
+};
+
+// Update count every 30 seconds
+setInterval(updateItemsCount, 30000);
+
 // POST a new item
 router.post('/items', async (req, res) => {
   try {
@@ -42,7 +79,9 @@ router.post('/items', async (req, res) => {
       description
     });
     
-    const savedItem = await newItem.save();
+    const savedItem = await trackDbOperation('save', 'items', () => newItem.save());
+    updateItemsCount();
+    
     res.status(201).json(savedItem);
   } catch (error) {
     res.status(500).json({ message: 'Error creating item', error: error.message });
@@ -58,10 +97,12 @@ router.put('/items/:id', async (req, res) => {
       return res.status(400).json({ message: 'Name and description are required' });
     }
     
-    const updatedItem = await Item.findByIdAndUpdate(
-      req.params.id,
-      { name, description },
-      { new: true, runValidators: true }
+    const updatedItem = await trackDbOperation('findByIdAndUpdate', 'items', () => 
+      Item.findByIdAndUpdate(
+        req.params.id,
+        { name, description },
+        { new: true, runValidators: true }
+      )
     );
     
     if (!updatedItem) {
@@ -80,12 +121,15 @@ router.put('/items/:id', async (req, res) => {
 // DELETE an item
 router.delete('/items/:id', async (req, res) => {
   try {
-    const deletedItem = await Item.findByIdAndDelete(req.params.id);
+    const deletedItem = await trackDbOperation('findByIdAndDelete', 'items', () => 
+      Item.findByIdAndDelete(req.params.id)
+    );
     
     if (!deletedItem) {
       return res.status(404).json({ message: 'Item not found' });
     }
     
+    updateItemsCount();
     res.json(deletedItem);
   } catch (error) {
     if (error.name === 'CastError') {
@@ -98,7 +142,11 @@ router.delete('/items/:id', async (req, res) => {
 // DELETE all items
 router.delete('/items', async (req, res) => {
   try {
-    const result = await Item.deleteMany({});
+    const result = await trackDbOperation('deleteMany', 'items', () => 
+      Item.deleteMany({})
+    );
+    
+    updateItemsCount();
     
     res.json({ 
       message: `Successfully deleted ${result.deletedCount} items`,
@@ -109,20 +157,17 @@ router.delete('/items', async (req, res) => {
   }
 });
 
-
-// Add a simple load test endpoint
+// Load test endpoint with metrics
 router.post('/loadtest', async (req, res) => {
   try {
     const startTime = Date.now();
     const { message, delay = 0 } = req.body;
     
-    // Optional artificial delay to simulate processing
     if (delay > 0) {
       await new Promise(resolve => setTimeout(resolve, delay));
     }
     
     const processingTime = Date.now() - startTime;
-    const podName = process.env.HOSTNAME || 'unknown-pod';
     
     res.json({
       success: true,
@@ -136,17 +181,16 @@ router.post('/loadtest', async (req, res) => {
     res.status(500).json({
       success: false,
       error: error.message,
-      podName: process.env.HOSTNAME || 'unknown-pod',
+      podName: podName,
       timestamp: new Date().toISOString()
     });
   }
 });
 
-// Enhanced bulk endpoint with better logging
+// Enhanced bulk endpoint with metrics
 router.post('/items/bulk', async (req, res) => {
   try {
     const startTime = Date.now();
-    const podName = process.env.HOSTNAME || 'unknown-pod';
     
     console.log(`[${podName}] Bulk request received at ${new Date().toISOString()}`);
     
@@ -172,10 +216,16 @@ router.post('/items/bulk', async (req, res) => {
       }
     }
     
-    const createdItems = await Item.insertMany(items);
+    const createdItems = await trackDbOperation('insertMany', 'items', () => 
+      Item.insertMany(items)
+    );
+    
     const processingTime = Date.now() - startTime;
     
     console.log(`[${podName}] Bulk request completed in ${processingTime}ms`);
+    
+    // Update items count
+    updateItemsCount();
     
     res.status(201).json({
       success: true,
@@ -187,12 +237,12 @@ router.post('/items/bulk', async (req, res) => {
       timestamp: new Date().toISOString()
     });
   } catch (error) {
-    console.error(`[${process.env.HOSTNAME}] Bulk request error:`, error);
+    console.error(`[${podName}] Bulk request error:`, error);
     res.status(500).json({
       success: false,
       message: 'Error creating items',
       error: error.message,
-      podName: process.env.HOSTNAME || 'unknown-pod',
+      podName: podName,
       timestamp: new Date().toISOString()
     });
   }
@@ -201,7 +251,7 @@ router.post('/items/bulk', async (req, res) => {
 // GET all items
 router.get('/items', async (req, res) => {
   try {
-    const items = await Item.find();
+    const items = await trackDbOperation('find', 'items', () => Item.find());
     res.json(items);
   } catch (error) {
     res.status(500).json({ message: 'Error fetching items', error: error.message });
@@ -211,7 +261,7 @@ router.get('/items', async (req, res) => {
 // GET items count - ADD THIS BEFORE the /items/:id route
 router.get('/items/count', async (req, res) => {
   try {
-    const count = await Item.countDocuments();
+    const count = await trackDbOperation('countDocuments', 'items', () => Item.countDocuments());
     
     res.json({
       count: count,
@@ -228,7 +278,7 @@ router.get('/items/count', async (req, res) => {
 // GET a specific item by ID - This should come AFTER /items/count
 router.get('/items/:id', async (req, res) => {
   try {
-    const item = await Item.findById(req.params.id);
+    const item = await trackDbOperation('findById', 'items', () => Item.findById(req.params.id));
     
     if (!item) {
       return res.status(404).json({ message: 'Item not found' });

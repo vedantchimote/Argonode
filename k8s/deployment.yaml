@@ -76,6 +76,10 @@ spec:
       annotations:
         # Force pod restart on config changes
         kubectl.kubernetes.io/restartedAt: ""
+        # Prometheus metrics scraping
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "4000"
+        prometheus.io/path: "/metrics"
     spec:
       imagePullSecrets:
       - name: harbor-registry-secret
