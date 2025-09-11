@@ -15,36 +15,53 @@ spec:
     metadata:
       labels:
         app: prometheus
+        component: monitoring
     spec:
+      serviceAccountName: prometheus-service-account
       containers:
       - name: prometheus
         image: prom/prometheus:latest
         ports:
         - containerPort: 9090
-        volumeMounts:
-        - name: prometheus-config
-          mountPath: /etc/prometheus
-        - name: prometheus-storage
-          mountPath: /prometheus
+          name: web
         args:
           - '--config.file=/etc/prometheus/prometheus.yml'
-          - '--storage.tsdb.path=/prometheus'
+          - '--storage.tsdb.path=/prometheus/'
           - '--web.console.libraries=/etc/prometheus/console_libraries'
           - '--web.console.templates=/etc/prometheus/consoles'
           - '--storage.tsdb.retention.time=200h'
           - '--web.enable-lifecycle'
+          - '--web.enable-admin-api'
+        volumeMounts:
+        - name: prometheus-config-volume
+          mountPath: /etc/prometheus/
+        - name: prometheus-storage-volume
+          mountPath: /prometheus/
         resources:
           requests:
             memory: "512Mi"
-            cpu: "250m"
+            cpu: "200m"
           limits:
             memory: "1Gi"
             cpu: "500m"
+        livenessProbe:
+          httpGet:
+            path: /-/healthy
+            port: 9090
+          initialDelaySeconds: 30
+          timeoutSeconds: 30
+        readinessProbe:
+          httpGet:
+            path: /-/ready
+            port: 9090
+          initialDelaySeconds: 30
+          timeoutSeconds: 30
       volumes:
-      - name: prometheus-config
+      - name: prometheus-config-volume
         configMap:
+          defaultMode: 420
           name: prometheus-config
-      - name: prometheus-storage
+      - name: prometheus-storage-volume
         emptyDir: {}
 ---
 apiVersion: v1

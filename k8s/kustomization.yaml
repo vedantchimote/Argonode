@@ -12,17 +12,19 @@ labels:
     version: v1.0.0
 
 resources:
-- namespace.yaml
 - deployment.yaml
 - service.yaml
-# - ingress.yaml
+- ingress.yaml
 - mongodb-deployment.yaml
 - harbor-secret.yaml
 # Add monitoring resources
 - monitoring/prometheus-config.yaml
 - monitoring/prometheus-deployment.yaml
+- monitoring/prometheus-service.yaml
 - monitoring/grafana-config.yaml
 - monitoring/grafana-deployment.yaml
+- monitoring/grafana-service.yaml
+- monitoring/prometheus-rbac.yaml
 
 # Deploy to argonode namespace
 namespace: argonode
@@ -31,3 +33,7 @@ namespace: argonode
 images:
 - name: hpcie-harbornode.pune.cdac.in/argonode/argonode
   newTag: latest
+
+# Common labels for all resources
+commonLabels:
+  project: argonode
