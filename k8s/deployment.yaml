@@ -147,7 +147,7 @@ metadata:
     version: v1.0.0
     component: backend
 spec:
-  replicas: 4  # Increased for better load testing and availability
+  replicas: 3  # Increased for better load testing and availability
   strategy:
     type: RollingUpdate
     rollingUpdate:
