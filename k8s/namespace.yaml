@@ -4,4 +4,4 @@ metadata:
   name: argonode
   labels:
     name: argonode
-    app: argonode
+    project: argonode
