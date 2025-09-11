@@ -18,6 +18,11 @@ resources:
 # - ingress.yaml
 - mongodb-deployment.yaml
 - harbor-secret.yaml
+# Add monitoring resources
+- monitoring/prometheus-config.yaml
+- monitoring/prometheus-deployment.yaml
+- monitoring/grafana-config.yaml
+- monitoring/grafana-deployment.yaml
 
 # Deploy to argonode namespace
 namespace: argonode
