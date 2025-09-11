@@ -33,26 +33,29 @@ spec:
           limits:
             memory: "512Mi"
             cpu: "400m"
+        # Fixed health checks with proper syntax
         readinessProbe:
           exec:
             command:
             - mongosh
+            - --quiet
             - --eval
-            - "db.adminCommand('ping')"
-          initialDelaySeconds: 10
+            - "db.runCommand('ping').ok"
+          initialDelaySeconds: 15
           periodSeconds: 10
-          timeoutSeconds: 5
+          timeoutSeconds: 10
           failureThreshold: 3
         livenessProbe:
           exec:
             command:
             - mongosh
+            - --quiet
             - --eval
-            - "db.adminCommand('ping')"
-          initialDelaySeconds: 30
+            - "db.runCommand('ping').ok"
+          initialDelaySeconds: 45
           periodSeconds: 30
-          timeoutSeconds: 5
-          failureThreshold: 3
+          timeoutSeconds: 10
+          failureThreshold: 5
       volumes:
       - name: mongodb-storage
         emptyDir: {}
