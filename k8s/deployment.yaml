@@ -59,7 +59,7 @@ metadata:
     app: argonode
     version: v1.0.0
 spec:
-  replicas: 3  # Increased for better load testing and availability
+  replicas: 4  # Increased for better load testing and availability
   strategy:
     type: RollingUpdate
     rollingUpdate:
