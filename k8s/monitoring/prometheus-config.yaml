@@ -8,212 +8,82 @@ data:
     global:
       scrape_interval: 15s
       evaluation_interval: 15s
-      external_labels:
-        cluster: 'argonode-cluster'
-        environment: 'production'
 
     rule_files:
       - "/etc/prometheus/alert_rules.yml"
 
-    alerting:
-      alertmanagers:
-        - static_configs:
-            - targets: []
-
     scrape_configs:
-      # Prometheus itself
       - job_name: 'prometheus'
         static_configs:
           - targets: ['localhost:9090']
-        metrics_path: /metrics
+
+      - job_name: 'argonode'
+        static_configs:
+          - targets: ['argonode-service:3000']
+        metrics_path: '/metrics'
         scrape_interval: 30s
 
-      # ArgoNode application - Service level (current working config)
-      - job_name: 'argonode-app'
-        static_configs:
-          - targets: ['argonode-service:4000']
-        metrics_path: /metrics
-        scrape_interval: 15s
-        scrape_timeout: 10s
-
-      # ArgoNode application - Pod discovery for detailed metrics
-      - job_name: 'argonode-pods'
+      - job_name: 'kubernetes-pods'
         kubernetes_sd_configs:
           - role: pod
-            namespaces:
-              names:
-                - argonode
         relabel_configs:
-          # Keep only pods with app=argonode label
-          - source_labels: [__meta_kubernetes_pod_label_app]
-            action: keep
-            regex: argonode
-          # Keep only pods that are running
-          - source_labels: [__meta_kubernetes_pod_phase]
-            action: keep
-            regex: Running
-          # Keep only pods with prometheus scrape annotation
           - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
             action: keep
             regex: true
-          # Set the metrics path from annotation or default
           - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
             action: replace
             target_label: __metrics_path__
             regex: (.+)
-          - target_label: __metrics_path__
-            replacement: /metrics
-          # Set the scrape port from annotation or default
-          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_port, __meta_kubernetes_pod_container_port_number]
+          - source_labels: [__address__, __meta_kubernetes_pod_annotation_prometheus_io_port]
             action: replace
+            regex: ([^:]+)(?::\d+)?;(\d+)
+            replacement: $1:$2
             target_label: __address__
-            regex: (\d+);.*
-            replacement: ${__meta_kubernetes_pod_ip}:${1}
-          - source_labels: [__meta_kubernetes_pod_container_port_number]
-            action: replace
-            target_label: __address__
-            regex: (\d+)
-            replacement: ${__meta_kubernetes_pod_ip}:${1}
-          # Add pod name as label
-          - source_labels: [__meta_kubernetes_pod_name]
-            action: replace
-            target_label: pod_name
-          # Add namespace as label
-          - source_labels: [__meta_kubernetes_namespace]
-            action: replace
-            target_label: kubernetes_namespace
-          # Add node name
-          - source_labels: [__meta_kubernetes_pod_node_name]
-            action: replace
-            target_label: kubernetes_node
-          # Add container name
-          - source_labels: [__meta_kubernetes_pod_container_name]
-            action: replace
-            target_label: container_name
-          # Add all pod labels with kubernetes_ prefix
           - action: labelmap
             regex: __meta_kubernetes_pod_label_(.+)
-            replacement: kubernetes_pod_label_${1}
-          # Add version label specifically
-          - source_labels: [__meta_kubernetes_pod_label_version]
-            action: replace
-            target_label: version
-        scrape_interval: 15s
-        scrape_timeout: 10s
-
-      # ArgoNode application - Service discovery (backup method)
-      - job_name: 'argonode-service-discovery'
-        kubernetes_sd_configs:
-          - role: service
-            namespaces:
-              names:
-                - argonode
-        relabel_configs:
-          # Keep only argonode service
-          - source_labels: [__meta_kubernetes_service_label_app]
-            action: keep
-            regex: argonode
-          # Set the metrics path
-          - target_label: __metrics_path__
-            replacement: /metrics
-          # Add service name
-          - source_labels: [__meta_kubernetes_service_name]
-            action: replace
-            target_label: service_name
-          # Add namespace
           - source_labels: [__meta_kubernetes_namespace]
             action: replace
             target_label: kubernetes_namespace
-        scrape_interval: 30s
-
-      # Kubernetes API server metrics (if accessible)
-      - job_name: 'kubernetes-apiservers'
-        kubernetes_sd_configs:
-          - role: endpoints
-        scheme: https
-        tls_config:
-          ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
-        bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
-        relabel_configs:
-          - source_labels: [__meta_kubernetes_namespace, __meta_kubernetes_service_name, __meta_kubernetes_endpoint_port_name]
-            action: keep
-            regex: default;kubernetes;https
-
-      # Kubernetes nodes (if accessible)
-      - job_name: 'kubernetes-nodes'
-        kubernetes_sd_configs:
-          - role: node
-        scheme: https
-        tls_config:
-          ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
-        bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
-        relabel_configs:
-          - action: labelmap
-            regex: __meta_kubernetes_node_label_(.+)
+          - source_labels: [__meta_kubernetes_pod_name]
+            action: replace
+            target_label: kubernetes_pod_name
 
   alert_rules.yml: |
     groups:
-      - name: argonode_alerts
-        rules:
-          - alert: HighErrorRate
-            expr: rate(http_requests_total{job=~"argonode.*",status_code=~"5.."}[5m]) > 0.1
-            for: 2m
-            labels:
-              severity: warning
-            annotations:
-              summary: "High error rate detected in ArgoNode"
-              description: "Error rate is {{ $value | humanize }} errors per second for pod {{ $labels.pod_name }}"
+    - name: argonode_alerts
+      rules:
+      - alert: HighCPUUsage
+        expr: rate(container_cpu_usage_seconds_total{pod=~"argonode-.*"}[5m]) * 100 > 80
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage detected"
+          description: "CPU usage is above 80% for pod {{ $labels.pod }}"
 
-          - alert: HighResponseTime
-            expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{job=~"argonode.*"}[5m])) > 2
-            for: 1m
-            labels:
-              severity: warning
-            annotations:
-              summary: "High response time detected in ArgoNode"
-              description: "95th percentile response time is {{ $value | humanizeDuration }} for pod {{ $labels.pod_name }}"
+      - alert: HighMemoryUsage
+        expr: container_memory_usage_bytes{pod=~"argonode-.*"} / container_spec_memory_limit_bytes{pod=~"argonode-.*"} * 100 > 80
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High memory usage detected"
+          description: "Memory usage is above 80% for pod {{ $labels.pod }}"
 
-          - alert: PodDown
-            expr: up{job=~"argonode.*"} == 0
-            for: 1m
-            labels:
-              severity: critical
-            annotations:
-              summary: "ArgoNode pod is down"
-              description: "ArgoNode application pod {{ $labels.pod_name }} has been down for more than 1 minute"
+      - alert: PodCrashLooping
+        expr: rate(kube_pod_container_status_restarts_total{pod=~"argonode-.*"}[15m]) > 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Pod is crash looping"
+          description: "Pod {{ $labels.pod }} is restarting frequently"
 
-          - alert: HighMemoryUsage
-            expr: process_resident_memory_bytes{job=~"argonode.*"} > 400000000
-            for: 5m
-            labels:
-              severity: warning
-            annotations:
-              summary: "High memory usage in ArgoNode"
-              description: "Memory usage is {{ $value | humanizeBytes }} for pod {{ $labels.pod_name }}"
-
-          - alert: LowRequestRate
-            expr: rate(http_requests_total{job=~"argonode.*"}[5m]) < 0.01
-            for: 5m
-            labels:
-              severity: info
-            annotations:
-              summary: "Low request rate in ArgoNode"
-              description: "Request rate is {{ $value | humanize }} requests per second for pod {{ $labels.pod_name }}"
-
-          - alert: TooManyPods
-            expr: count(up{job=~"argonode.*"} == 1) > 6
-            for: 2m
-            labels:
-              severity: warning
-            annotations:
-              summary: "Too many ArgoNode pods running"
-              description: "{{ $value }} ArgoNode pods are currently running, which is more than expected"
-
-          - alert: TooFewPods
-            expr: count(up{job=~"argonode.*"} == 1) < 2
-            for: 2m
-            labels:
-              severity: critical
-            annotations:
-              summary: "Too few ArgoNode pods running"
-              description: "Only {{ $value }} ArgoNode pods are currently running, which is less than expected minimum of 2"
+      - alert: PodNotReady
+        expr: kube_pod_status_ready{condition="false", pod=~"argonode-.*"} == 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Pod is not ready"
+          description: "Pod {{ $labels.pod }} has been not ready for more than 5 minutes"
