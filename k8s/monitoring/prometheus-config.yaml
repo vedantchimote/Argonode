@@ -8,6 +8,9 @@ data:
     global:
       scrape_interval: 15s
       evaluation_interval: 15s
+      external_labels:
+        cluster: 'argonode-cluster'
+        environment: 'production'
 
     rule_files:
       - "/etc/prometheus/alert_rules.yml"
@@ -22,8 +25,18 @@ data:
       - job_name: 'prometheus'
         static_configs:
           - targets: ['localhost:9090']
+        metrics_path: /metrics
+        scrape_interval: 30s
 
-      # ArgoNode application - Pod discovery
+      # ArgoNode application - Service level (current working config)
+      - job_name: 'argonode-app'
+        static_configs:
+          - targets: ['argonode-service:4000']
+        metrics_path: /metrics
+        scrape_interval: 15s
+        scrape_timeout: 10s
+
+      # ArgoNode application - Pod discovery for detailed metrics
       - job_name: 'argonode-pods'
         kubernetes_sd_configs:
           - role: pod
@@ -39,20 +52,28 @@ data:
           - source_labels: [__meta_kubernetes_pod_phase]
             action: keep
             regex: Running
-          # Set the metrics path
+          # Keep only pods with prometheus scrape annotation
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+            action: keep
+            regex: true
+          # Set the metrics path from annotation or default
           - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
             action: replace
             target_label: __metrics_path__
             regex: (.+)
-            replacement: ${1}
           - target_label: __metrics_path__
             replacement: /metrics
-          # Set the scrape port
-          - source_labels: [__address__]
+          # Set the scrape port from annotation or default
+          - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_port, __meta_kubernetes_pod_container_port_number]
             action: replace
             target_label: __address__
-            regex: ([^:]+)(?::\d+)?
-            replacement: $1:4000
+            regex: (\d+);.*
+            replacement: ${__meta_kubernetes_pod_ip}:${1}
+          - source_labels: [__meta_kubernetes_pod_container_port_number]
+            action: replace
+            target_label: __address__
+            regex: (\d+)
+            replacement: ${__meta_kubernetes_pod_ip}:${1}
           # Add pod name as label
           - source_labels: [__meta_kubernetes_pod_name]
             action: replace
@@ -61,82 +82,74 @@ data:
           - source_labels: [__meta_kubernetes_namespace]
             action: replace
             target_label: kubernetes_namespace
-          # Add all pod labels
+          # Add node name
+          - source_labels: [__meta_kubernetes_pod_node_name]
+            action: replace
+            target_label: kubernetes_node
+          # Add container name
+          - source_labels: [__meta_kubernetes_pod_container_name]
+            action: replace
+            target_label: container_name
+          # Add all pod labels with kubernetes_ prefix
           - action: labelmap
             regex: __meta_kubernetes_pod_label_(.+)
-
-      # ArgoNode application - Service discovery (backup method)
-      - job_name: 'argonode-service'
-        static_configs:
-          - targets: ['argonode-service.argonode.svc.cluster.local:4000']
-        metrics_path: /metrics
+            replacement: kubernetes_pod_label_${1}
+          # Add version label specifically
+          - source_labels: [__meta_kubernetes_pod_label_version]
+            action: replace
+            target_label: version
         scrape_interval: 15s
         scrape_timeout: 10s
 
-      # ArgoNode application - Direct endpoint discovery
-      - job_name: 'argonode-endpoints'
+      # ArgoNode application - Service discovery (backup method)
+      - job_name: 'argonode-service-discovery'
         kubernetes_sd_configs:
-          - role: endpoints
+          - role: service
             namespaces:
               names:
                 - argonode
         relabel_configs:
-          # Keep only argonode service endpoints
-          - source_labels: [__meta_kubernetes_service_name]
+          # Keep only argonode service
+          - source_labels: [__meta_kubernetes_service_label_app]
             action: keep
-            regex: argonode-service
-          # Keep only the main port (4000)
-          - source_labels: [__meta_kubernetes_endpoint_port_number]
-            action: keep
-            regex: 4000
-          # Set metrics path
+            regex: argonode
+          # Set the metrics path
           - target_label: __metrics_path__
             replacement: /metrics
-          # Add service name as label
+          # Add service name
           - source_labels: [__meta_kubernetes_service_name]
             action: replace
             target_label: service_name
-          # Add pod name from endpoint
-          - source_labels: [__meta_kubernetes_endpoint_address_target_name]
-            action: replace
-            target_label: pod_name
           # Add namespace
           - source_labels: [__meta_kubernetes_namespace]
             action: replace
             target_label: kubernetes_namespace
+        scrape_interval: 30s
 
-      # Kubernetes API server
+      # Kubernetes API server metrics (if accessible)
       - job_name: 'kubernetes-apiservers'
         kubernetes_sd_configs:
           - role: endpoints
         scheme: https
         tls_config:
           ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
-          insecure_skip_verify: true
         bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
         relabel_configs:
           - source_labels: [__meta_kubernetes_namespace, __meta_kubernetes_service_name, __meta_kubernetes_endpoint_port_name]
             action: keep
             regex: default;kubernetes;https
 
-      # Kubernetes nodes
+      # Kubernetes nodes (if accessible)
       - job_name: 'kubernetes-nodes'
         kubernetes_sd_configs:
           - role: node
         scheme: https
         tls_config:
           ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
-          insecure_skip_verify: true
         bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
         relabel_configs:
           - action: labelmap
             regex: __meta_kubernetes_node_label_(.+)
-          - target_label: __address__
-            replacement: kubernetes.default.svc:443
-          - source_labels: [__meta_kubernetes_node_name]
-            regex: (.+)
-            target_label: __metrics_path__
-            replacement: /api/v1/nodes/${1}/proxy/metrics
 
   alert_rules.yml: |
     groups:
