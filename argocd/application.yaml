@@ -6,10 +6,9 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: http://wdg-dev-vm.pune.cdac.in/vedantc/argonew.git
-    targetRevision: main
-    path: k8s
-    # Use Kustomize instead of Helm
+    repoURL: https://github.com/your-username/argonode
+    targetRevision: HEAD
+    path: .
     kustomize:
       namePrefix: ""
       nameSuffix: ""

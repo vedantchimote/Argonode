@@ -1,0 +1,36 @@
+
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: argonode
+
+resources:
+  # Main application resources
+  - k8s/deployment.yaml
+  - k8s/service.yaml
+  - k8s/ingress.yaml
+  - k8s/harbor-secret.yaml
+  
+  # Monitoring resources
+  - k8s/monitoring/prometheus-config.yaml
+  - k8s/monitoring/prometheus-deployment.yaml
+  - k8s/monitoring/grafana-config.yaml
+  - k8s/monitoring/grafana-deployment.yaml
+
+# Common labels for all resources
+commonLabels:
+  app.kubernetes.io/name: argonode
+  app.kubernetes.io/version: v1.0.0
+  app.kubernetes.io/managed-by: argocd
+
+# Images to be updated
+images:
+  - name: hpcie-harbornode.pune.cdac.in/argonode/argonode
+    newTag: latest
+
+# Patches (if needed)
+patchesStrategicMerge: []
+
+# ConfigMap and Secret generators (if needed)
+configMapGenerator: []
+secretGenerator: []
