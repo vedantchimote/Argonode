@@ -19,7 +19,7 @@ data:
 
       - job_name: 'argonode'
         static_configs:
-          - targets: ['argonode-service:3000']
+          - targets: ['argonode-service:4000']
         metrics_path: '/metrics'
         scrape_interval: 30s
 
