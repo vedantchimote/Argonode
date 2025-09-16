@@ -8,13 +8,44 @@ const { specs, swaggerUi } = require('./config/swagger');
 const app = express();
 const PORT = process.env.PORT || 4000;
 
-// Swagger UI setup
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(specs));
-
 // Middleware
-app.use(cors());
+app.use(cors({
+  origin: [
+    'http://localhost:4000', 
+    'http://127.0.0.1:4000', 
+    'http://localhost:3000',
+    'http://10.208.39.158:31206',
+    'http://10.208.39.158:30661'
+  ],
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'Accept'],
+  credentials: true
+}));
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
+
+// Swagger UI configuration with custom options
+const swaggerOptions = {
+  explorer: true,
+  swaggerOptions: {
+    urls: [
+      {
+        url: '/api-docs/swagger.json',
+        name: 'ArgoNode API'
+      }
+    ]
+  }
+};
+
+// Serve Swagger JSON spec
+app.get('/api-docs/swagger.json', (req, res) => {
+  res.setHeader('Content-Type', 'application/json');
+  res.send(specs);
+});
+
+// Serve Swagger UI
+app.use('/api-docs', swaggerUi.serve);
+app.get('/api-docs', swaggerUi.setup(specs, swaggerOptions));
 
 // Connect to database
 connectDB();

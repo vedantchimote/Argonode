@@ -1,5 +1,4 @@
 const swaggerJsdoc = require('swagger-jsdoc');
-const swaggerUi = require('swagger-ui-express');
 
 const options = {
   definition: {
@@ -19,46 +18,16 @@ const options = {
         description: 'Development server'
       },
       {
-        url: `http://${process.env.NODE_IP || 'localhost'}:31206`,
+        url: 'http://127.0.0.1:4000',
+        description: 'Local development server'
+      },
+      {
+        url: 'http://10.208.39.158:31206',
         description: 'Kubernetes NodePort service'
       },
       {
-        url: '/api',
-        description: 'Relative URL (works in any environment)'
-      }
-    ],
-    tags: [
-      {
-        name: 'General',
-        description: 'General API endpoints'
-      },
-      {
-        name: 'Items',
-        description: 'CRUD operations for items'
-      },
-      {
-        name: 'Bulk Operations',
-        description: 'Bulk operations for multiple items'
-      },
-      {
-        name: 'Testing',
-        description: 'Testing and debugging endpoints'
-      },
-      {
-        name: 'Performance',
-        description: 'Performance testing and monitoring'
-      },
-      {
-        name: 'Health',
-        description: 'Health check and monitoring endpoints'
-      },
-      {
-        name: 'Metrics',
-        description: 'Application metrics and monitoring'
-      },
-      {
-        name: 'Patch Management',
-        description: 'Security patch logging and management'
+        url: 'http://10.208.39.158:30661',
+        description: 'Load test server'
       }
     ],
     components: {
@@ -233,5 +202,5 @@ const specs = swaggerJsdoc(options);
 
 module.exports = {
   specs,
-  swaggerUi
+  swaggerUi: require('swagger-ui-express')
 };
