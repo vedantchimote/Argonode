@@ -3,9 +3,13 @@ const bodyParser = require('body-parser');
 const cors = require('cors');
 const connectDB = require('./config/database');
 const patchLogger = require('./middleware/patch-logger');
+const { specs, swaggerUi } = require('./config/swagger');
 
 const app = express();
 const PORT = process.env.PORT || 4000;
+
+// Swagger UI setup
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(specs));
 
 // Middleware
 app.use(cors());
@@ -58,7 +62,29 @@ app.use((req, res, next) => {
   next();
 });
 
-// Metrics endpoint
+/**
+ * @swagger
+ * /metrics:
+ *   get:
+ *     summary: Get Prometheus metrics
+ *     description: Returns application metrics in Prometheus format for monitoring and observability
+ *     tags: [Monitoring]
+ *     responses:
+ *       200:
+ *         description: Prometheus format metrics
+ *         content:
+ *           text/plain:
+ *             schema:
+ *               $ref: '#/components/schemas/MetricsResponse'
+ *             example: |
+ *               # HELP http_requests_total Total number of HTTP requests
+ *               # TYPE http_requests_total counter
+ *               http_requests_total{app="argonode"} 42
+ *               # HELP http_requests_by_method_total HTTP requests by method
+ *               # TYPE http_requests_by_method_total counter
+ *               http_requests_by_method_total{app="argonode",method="GET"} 30
+ *               http_requests_by_method_total{app="argonode",method="POST"} 12
+ */
 app.get('/metrics', (req, res) => {
   const metrics = [];
   
@@ -113,7 +139,21 @@ app.get('/metrics', (req, res) => {
   res.send(metrics.join('\n') + '\n');
 });
 
-// Health check endpoint
+/**
+ * @swagger
+ * /health:
+ *   get:
+ *     summary: Health check endpoint
+ *     description: Returns the health status of the application and basic service information
+ *     tags: [Health]
+ *     responses:
+ *       200:
+ *         description: Service is healthy
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/HealthResponse'
+ */
 app.get('/health', (req, res) => {
   res.status(200).json({ 
     status: 'OK', 
@@ -124,7 +164,69 @@ app.get('/health', (req, res) => {
   });
 });
 
-// Patch logging endpoints
+/**
+ * @swagger
+ * /api/patch/log:
+ *   post:
+ *     summary: Log a patch
+ *     description: Log a general patch with type, description, and optional details
+ *     tags: [Patch Management]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/PatchLogInput'
+ *           examples:
+ *             security_patch:
+ *               summary: Security patch example
+ *               value:
+ *                 type: "SECURITY"
+ *                 description: "Fixed SQL injection vulnerability in user authentication"
+ *                 details:
+ *                   affectedFiles: ["auth.js", "user.js"]
+ *                   severity: "high"
+ *                   cve: "CVE-2023-1234"
+ *             feature_patch:
+ *               summary: Feature patch example
+ *               value:
+ *                 type: "FEATURE"
+ *                 description: "Added new user profile management endpoint"
+ *                 details:
+ *                   newEndpoints: ["/api/profile"]
+ *                   version: "1.2.0"
+ *             bugfix_patch:
+ *               summary: Bug fix patch example
+ *               value:
+ *                 type: "BUGFIX"
+ *                 description: "Fixed memory leak in request processing"
+ *                 details:
+ *                   issueNumber: "ISSUE-456"
+ *                   affectedComponents: ["middleware"]
+ *     responses:
+ *       201:
+ *         description: Patch logged successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/PatchLogResponse'
+ *       400:
+ *         description: Bad request - missing required fields
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *             example:
+ *               error: "Type and description are required"
+ *       500:
+ *         description: Internal server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *             example:
+ *               error: "Failed to log patch"
+ */
 app.post('/api/patch/log', (req, res) => {
   try {
     const { type, description, details } = req.body;
@@ -153,7 +255,58 @@ app.post('/api/patch/log', (req, res) => {
   }
 });
 
-// Get patch history
+/**
+ * @swagger
+ * /api/patch/history:
+ *   get:
+ *     summary: Get patch history
+ *     description: Retrieve the history of logged patches with optional limit
+ *     tags: [Patch Management]
+ *     parameters:
+ *       - in: query
+ *         name: limit
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           maximum: 100
+ *           default: 10
+ *         description: Maximum number of patches to return
+ *         example: 20
+ *     responses:
+ *       200:
+ *         description: Patch history retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/PatchHistoryResponse'
+ *             example:
+ *               patches:
+ *                 - id: "patch_001"
+ *                   type: "SECURITY"
+ *                   description: "Fixed SQL injection vulnerability"
+ *                   timestamp: "2023-12-01T10:30:00Z"
+ *                   source: "API"
+ *                   details:
+ *                     severity: "high"
+ *                     cve: "CVE-2023-1234"
+ *                 - id: "patch_002"
+ *                   type: "FEATURE"
+ *                   description: "Added new user profile endpoint"
+ *                   timestamp: "2023-12-01T09:15:00Z"
+ *                   source: "API"
+ *                   details:
+ *                     version: "1.2.0"
+ *               total: 2
+ *               timestamp: "2023-12-01T11:00:00Z"
+ *       500:
+ *         description: Internal server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *             example:
+ *               error: "Failed to retrieve patch history"
+ */
 app.get('/api/patch/history', (req, res) => {
   try {
     const limit = parseInt(req.query.limit) || 10;
@@ -170,7 +323,52 @@ app.get('/api/patch/history', (req, res) => {
   }
 });
 
-// Security patch logging endpoint
+/**
+ * @swagger
+ * /api/patch/security:
+ *   post:
+ *     summary: Log a security patch
+ *     description: Log security-specific patches with vulnerability and package information
+ *     tags: [Security, Patch Management]
+ *     requestBody:
+ *       required: false
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: '#/components/schemas/SecurityPatchInput'
+ *           examples:
+ *             with_vulnerabilities:
+ *               summary: Security patch with vulnerabilities
+ *               value:
+ *                 vulnerabilities: ["CVE-2023-1234", "CVE-2023-5678"]
+ *                 fixedPackages: ["express@4.18.2", "mongoose@7.0.3", "lodash@4.17.21"]
+ *             minimal:
+ *               summary: Minimal security patch
+ *               value:
+ *                 vulnerabilities: []
+ *                 fixedPackages: ["express@4.18.2"]
+ *             empty:
+ *               summary: Empty security patch log
+ *               value: {}
+ *     responses:
+ *       201:
+ *         description: Security patch logged successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/PatchLogResponse'
+ *             example:
+ *               message: "Security patch logged successfully"
+ *               timestamp: "2023-12-01T10:30:00Z"
+ *       500:
+ *         description: Internal server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *             example:
+ *               error: "Failed to log security patch"
+ */
 app.post('/api/patch/security', (req, res) => {
   try {
     const { vulnerabilities, fixedPackages } = req.body;
@@ -191,7 +389,26 @@ app.post('/api/patch/security', (req, res) => {
 const apiRoutes = require('./routes/api');
 app.use('/api', apiRoutes);
 
-// Root endpoint
+/**
+ * @swagger
+ * /:
+ *   get:
+ *     summary: API root endpoint
+ *     description: Returns basic information about the ArgoNode API service
+ *     tags: [General]
+ *     responses:
+ *       200:
+ *         description: API information
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ApiInfoResponse'
+ *             example:
+ *               message: "ArgoNode API is running!"
+ *               version: "1.0.0"
+ *               timestamp: "2023-12-01T10:30:00Z"
+ *               podName: "argonode-pod-abc123"
+ */
 app.get('/', (req, res) => {
   res.json({
     message: 'ArgoNode API is running!',
