@@ -19,8 +19,12 @@ const options = {
         description: 'Development server'
       },
       {
-        url: 'https://your-production-url.com',
-        description: 'Production server'
+        url: `http://${process.env.NODE_IP || 'localhost'}:31206`,
+        description: 'Kubernetes NodePort service'
+      },
+      {
+        url: '/api',
+        description: 'Relative URL (works in any environment)'
       }
     ],
     tags: [
