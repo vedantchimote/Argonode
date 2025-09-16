@@ -4,10 +4,16 @@
   "description": "",
   "main": "app.js",
   "scripts": {
-    "start": "node app.js",
+     "start": "node app.js",
     "dev": "nodemon app.js",
     "test": "jest",
-    "load-test": "node scripts/monitor-load-test.js"
+    "load-test": "node scripts/monitor-load-test.js",
+    "patch:log": "node -e \"require('./middleware/patch-logger').logPatch({type: 'MANUAL', description: process.argv[2] || 'Manual patch applied', source: 'npm-script'})\"",
+    "patch:security": "node scripts/log-security-patch.js",
+    "patch:security:win": "scripts\\log-security-patch.bat",
+    "patch:history": "node -e \"console.log(JSON.stringify(require('./middleware/patch-logger').getRecentPatches(20), null, 2))\"",
+    "patch:security-history": "node -e \"const SecurityLogger = require('./scripts/log-security-patch.js'); const logger = new SecurityLogger(); console.log(JSON.stringify(logger.getRecentScans(10), null, 2))\"",
+    "scan:security": "trivy image --format json --output report.json hpcie-harbornode.pune.cdac.in/argonode/argonode:latest && trivy image --format template --template @contrib/html.tpl --output report.html hpcie-harbornode.pune.cdac.in/argonode/argonode:latest && npm run patch:security"
   },
   "keywords": [
     "express",
@@ -24,7 +30,7 @@
     "mongoose": "^7.5.0",
     "nodemon": "^3.0.1",
     "prom-client": "^15.1.0",
-    "axios": "^1.5.0"
+    "axios": "^1.12.0"
   },
   "devDependencies": {
     "jest": "^29.7.0",

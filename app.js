@@ -2,6 +2,7 @@ const express = require('express');
 const bodyParser = require('body-parser');
 const cors = require('cors');
 const connectDB = require('./config/database');
+const patchLogger = require('./middleware/patch-logger');
 
 const app = express();
 const PORT = process.env.PORT || 4000;
@@ -121,6 +122,69 @@ app.get('/health', (req, res) => {
     port: PORT,
     podName: process.env.HOSTNAME || 'unknown-pod'
   });
+});
+
+// Patch logging endpoints
+app.post('/api/patch/log', (req, res) => {
+  try {
+    const { type, description, details } = req.body;
+    
+    if (!type || !description) {
+      return res.status(400).json({ 
+        error: 'Type and description are required' 
+      });
+    }
+
+    patchLogger.logPatch({
+      type: type.toUpperCase(),
+      description,
+      details: details || {},
+      source: 'API',
+      userAgent: req.get('User-Agent')
+    });
+
+    res.status(201).json({ 
+      message: 'Patch logged successfully',
+      timestamp: new Date().toISOString()
+    });
+  } catch (error) {
+    console.error('Error logging patch:', error);
+    res.status(500).json({ error: 'Failed to log patch' });
+  }
+});
+
+// Get patch history
+app.get('/api/patch/history', (req, res) => {
+  try {
+    const limit = parseInt(req.query.limit) || 10;
+    const patches = patchLogger.getRecentPatches(limit);
+    
+    res.json({
+      patches,
+      total: patches.length,
+      timestamp: new Date().toISOString()
+    });
+  } catch (error) {
+    console.error('Error retrieving patch history:', error);
+    res.status(500).json({ error: 'Failed to retrieve patch history' });
+  }
+});
+
+// Security patch logging endpoint
+app.post('/api/patch/security', (req, res) => {
+  try {
+    const { vulnerabilities, fixedPackages } = req.body;
+    
+    patchLogger.logSecurityPatch(vulnerabilities || [], fixedPackages || []);
+    
+    res.status(201).json({ 
+      message: 'Security patch logged successfully',
+      timestamp: new Date().toISOString()
+    });
+  } catch (error) {
+    console.error('Error logging security patch:', error);
+    res.status(500).json({ error: 'Failed to log security patch' });
+  }
 });
 
 // Routes

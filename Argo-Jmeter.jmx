@@ -8,7 +8,7 @@
     </TestPlan>
     <hashTree>
       <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="Thread Group">
-        <intProp name="ThreadGroup.num_threads">50</intProp>
+        <intProp name="ThreadGroup.num_threads">100</intProp>
         <intProp name="ThreadGroup.ramp_time">30</intProp>
         <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
         <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
@@ -48,7 +48,7 @@
         <hashTree/>
         <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="POST Items Argo" enabled="false">
           <stringProp name="HTTPSampler.domain">10.208.39.158</stringProp>
-          <stringProp name="HTTPSampler.port">31635</stringProp>
+          <stringProp name="HTTPSampler.port">31206</stringProp>
           <stringProp name="HTTPSampler.path">/api/items</stringProp>
           <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
           <stringProp name="HTTPSampler.method">POST</stringProp>
@@ -89,7 +89,7 @@
         <hashTree/>
         <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="GET Items Argo" enabled="false">
           <stringProp name="HTTPSampler.domain">10.208.39.158</stringProp>
-          <stringProp name="HTTPSampler.port">31635</stringProp>
+          <stringProp name="HTTPSampler.port">31206</stringProp>
           <stringProp name="HTTPSampler.path">/api/items</stringProp>
           <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
           <stringProp name="HTTPSampler.method">GET</stringProp>
@@ -115,7 +115,7 @@
         <hashTree/>
         <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="DELETE Items Argo" enabled="false">
           <stringProp name="HTTPSampler.domain">10.208.39.158</stringProp>
-          <stringProp name="HTTPSampler.port">31635</stringProp>
+          <stringProp name="HTTPSampler.port">31206</stringProp>
           <stringProp name="HTTPSampler.path">/api/items</stringProp>
           <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
           <stringProp name="HTTPSampler.method">DELETE</stringProp>
@@ -521,7 +521,7 @@
         </hashTree>
         <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="POST Bulk Items Argo" enabled="false">
           <stringProp name="HTTPSampler.domain">10.208.39.158</stringProp>
-          <stringProp name="HTTPSampler.port">31635</stringProp>
+          <stringProp name="HTTPSampler.port">31206</stringProp>
           <stringProp name="HTTPSampler.path">/api/items/bulk</stringProp>
           <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
           <stringProp name="HTTPSampler.method">POST</stringProp>
@@ -914,7 +914,7 @@
         </hashTree>
         <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="POST LoadTest Argo">
           <stringProp name="HTTPSampler.domain">10.208.39.158</stringProp>
-          <stringProp name="HTTPSampler.port">31635</stringProp>
+          <stringProp name="HTTPSampler.port">31206</stringProp>
           <stringProp name="HTTPSampler.path">/api/loadtest</stringProp>
           <boolProp name="HTTPSampler.follow_redirects">true</boolProp>
           <stringProp name="HTTPSampler.method">POST</stringProp>
