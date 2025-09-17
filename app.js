@@ -513,7 +513,10 @@ app.post('/api/patch/security', (req, res) => {
 
 // Routes
 const apiRoutes = require('./routes/api');
+const versionCompatibilityRoutes = require('./routes/version-compatibility');
+
 app.use('/api', apiRoutes);
+app.use('/api/version', versionCompatibilityRoutes);
 
 /**
  * @swagger

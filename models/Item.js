@@ -120,4 +120,5 @@ itemSchema.statics.getDataByNodeVersion = async function(version) {
   }
 };
 
-module.exports = mongoose.model('Item', itemSchema);
+// Export the model safely - check if it already exists
+module.exports = mongoose.models.Item || mongoose.model('Item', itemSchema);
