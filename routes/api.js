@@ -1401,4 +1401,183 @@ router.post('/items/create-version-test-data', async (req, res) => {
   }
 });
 
+/**
+ * @swagger
+ * /api/security/scan:
+ *   post:
+ *     summary: Trigger security vulnerability scan
+ *     description: Perform a security scan and log results
+ *     tags: [Security]
+ *     responses:
+ *       200:
+ *         description: Security scan completed
+ */
+router.post('/security/scan', async (req, res) => {
+  try {
+    const SecurityDemo = require('../scripts/security-demo');
+    const demo = new SecurityDemo();
+    
+    const vulnerabilities = await demo.scanForVulnerabilities();
+    const summary = demo.generateExecutiveSummary();
+    
+    res.json({
+      success: true,
+      message: 'Security scan completed',
+      vulnerabilities: vulnerabilities,
+      summary: summary,
+      timestamp: new Date().toISOString(),
+      dashboardUrl: '/security-dashboard'
+    });
+  } catch (error) {
+    res.status(500).json({ 
+      success: false, 
+      message: 'Security scan failed', 
+      error: error.message 
+    });
+  }
+});
+
+/**
+ * @swagger
+ * /api/security/patch:
+ *   post:
+ *     summary: Apply security patches
+ *     description: Apply security patches and log the remediation
+ *     tags: [Security]
+ *     responses:
+ *       200:
+ *         description: Security patches applied successfully
+ */
+router.post('/security/patch', async (req, res) => {
+  try {
+    const SecurityDemo = require('../scripts/security-demo');
+    const demo = new SecurityDemo();
+    
+    // First scan to get vulnerabilities
+    await demo.scanForVulnerabilities();
+    
+    // Then apply patches
+    const patchResult = await demo.applySecurityPatches();
+    
+    res.json({
+      success: true,
+      message: 'Security patches applied successfully',
+      patchesApplied: patchResult.fixedPackages.length,
+      cveFixed: patchResult.fixedCVEs,
+      packagesUpdated: patchResult.fixedPackages,
+      timestamp: new Date().toISOString()
+    });
+  } catch (error) {
+    res.status(500).json({ 
+      success: false, 
+      message: 'Patch application failed', 
+      error: error.message 
+    });
+  }
+});
+
+// Add these routes to your existing api.js file
+
+// Security demonstration routes
+router.get('/security/dashboard', (req, res) => {
+  res.redirect('/security-dashboard');
+});
+
+router.post('/security/scan', async (req, res) => {
+  try {
+    const SecurityDemo = require('../scripts/security-demo');
+    const demo = new SecurityDemo();
+    
+    console.log('🔍 Starting security scan via API...');
+    const vulnerabilities = await demo.scanForVulnerabilities();
+    const summary = demo.generateExecutiveSummary();
+    
+    res.json({
+      success: true,
+      message: 'Security scan completed',
+      vulnerabilities: vulnerabilities,
+      summary: summary,
+      timestamp: new Date().toISOString(),
+      dashboardUrl: '/security-dashboard'
+    });
+  } catch (error) {
+    console.error('Security scan error:', error);
+    res.status(500).json({ 
+      success: false, 
+      message: 'Security scan failed', 
+      error: error.message 
+    });
+  }
+});
+
+router.post('/security/patch', async (req, res) => {
+  try {
+    const SecurityDemo = require('../scripts/security-demo');
+    const demo = new SecurityDemo();
+    
+    console.log('🔧 Starting security patch application via API...');
+    
+    // First scan to get vulnerabilities
+    await demo.scanForVulnerabilities();
+    
+    // Then apply patches
+    const patchResult = await demo.applySecurityPatches();
+    
+    res.json({
+      success: true,
+      message: 'Security patches applied successfully',
+      patchesApplied: patchResult.fixedPackages.length,
+      cveFixed: patchResult.fixedCVEs,
+      packagesUpdated: patchResult.fixedPackages,
+      timestamp: new Date().toISOString(),
+      dashboardUrl: '/security-dashboard'
+    });
+  } catch (error) {
+    console.error('Patch application error:', error);
+    res.status(500).json({ 
+      success: false, 
+      message: 'Patch application failed', 
+      error: error.message 
+    });
+  }
+});
+
+// Security status endpoint
+router.get('/security/status', async (req, res) => {
+  try {
+    const fs = require('fs');
+    const path = require('path');
+    
+    // Read latest security scan data
+    const patchLogsDir = path.join(__dirname, '..', 'patch-logs');
+    const files = fs.readdirSync(patchLogsDir).filter(f => f.startsWith('security-scan-'));
+    
+    if (files.length === 0) {
+      return res.json({
+        status: 'no_scans',
+        message: 'No security scans found. Run a scan first.',
+        lastScan: null
+      });
+    }
+    
+    // Get latest scan file
+    const latestFile = files.sort().reverse()[0];
+    const scanData = JSON.parse(fs.readFileSync(path.join(patchLogsDir, latestFile), 'utf8'));
+    
+    res.json({
+      status: 'scanned',
+      message: 'Security status available',
+      lastScan: scanData.timestamp,
+      vulnerabilities: scanData.summary,
+      dashboardUrl: '/security-dashboard'
+    });
+  } catch (error) {
+    res.status(500).json({
+      status: 'error',
+      message: 'Unable to read security status',
+      error: error.message
+    });
+  }
+});
+
 module.exports = router;

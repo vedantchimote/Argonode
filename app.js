@@ -544,6 +544,39 @@ app.get('/', (req, res) => {
   });
 });
 
+// Security Dashboard Route
+app.get('/security-dashboard', (req, res) => {
+  const fs = require('fs');
+  const path = require('path');
+  
+  try {
+    const dashboardPath = path.join(__dirname, 'patch-logs', 'security-dashboard.html');
+    
+    // Check if dashboard exists
+    if (fs.existsSync(dashboardPath)) {
+      res.sendFile(dashboardPath);
+    } else {
+      // Generate dashboard if it doesn't exist
+      const SecurityReportGenerator = require('./scripts/generate-security-report');
+      const generator = new SecurityReportGenerator();
+      generator.generateReport();
+      res.sendFile(dashboardPath);
+    }
+  } catch (error) {
+    res.status(500).send(`
+      <html>
+        <head><title>Security Dashboard Error</title></head>
+        <body>
+          <h1>Security Dashboard Error</h1>
+          <p>Unable to load security dashboard: ${error.message}</p>
+          <p>Please run <code>npm run scan:security</code> to generate the dashboard.</p>
+          <a href="/api">← Back to API</a>
+        </body>
+      </html>
+    `);
+  }
+});
+
 // Error handling middleware
 app.use((err, req, res, next) => {
   console.error('Global error handler:', err.stack);
