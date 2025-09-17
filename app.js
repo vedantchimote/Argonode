@@ -8,6 +8,9 @@ const { specs, swaggerUi } = require('./config/swagger');
 const app = express();
 const PORT = process.env.PORT || 4000;
 
+// Application version - centralized for easy updates
+const APP_VERSION = '1.0.0';
+
 // Middleware
 app.use(cors({
   origin: [
@@ -49,6 +52,21 @@ app.get('/api-docs', swaggerUi.setup(specs, swaggerOptions));
 
 // Connect to database
 connectDB();
+
+// Log application startup with Node.js version tracking
+patchLogger.logPatch({
+  type: 'APPLICATION',
+  description: `Application started with Node.js ${process.version}`,
+  details: {
+    nodeVersion: process.version,
+    appVersion: APP_VERSION,
+    platform: process.platform,
+    port: PORT,
+    timestamp: new Date().toISOString(),
+    environment: process.env.NODE_ENV || 'development'
+  },
+  source: 'STARTUP'
+});
 
 // HTTP Metrics tracking
 let httpMetrics = {
@@ -107,14 +125,6 @@ app.use((req, res, next) => {
  *           text/plain:
  *             schema:
  *               $ref: '#/components/schemas/MetricsResponse'
- *             example: |
- *               # HELP http_requests_total Total number of HTTP requests
- *               # TYPE http_requests_total counter
- *               http_requests_total{app="argonode"} 42
- *               # HELP http_requests_by_method_total HTTP requests by method
- *               # TYPE http_requests_by_method_total counter
- *               http_requests_by_method_total{app="argonode",method="GET"} 30
- *               http_requests_by_method_total{app="argonode",method="POST"} 12
  */
 app.get('/metrics', (req, res) => {
   const metrics = [];
@@ -122,49 +132,54 @@ app.get('/metrics', (req, res) => {
   // Total requests
   metrics.push(`# HELP http_requests_total Total number of HTTP requests`);
   metrics.push(`# TYPE http_requests_total counter`);
-  metrics.push(`http_requests_total{app="argonode"} ${httpMetrics.requests_total}`);
+  metrics.push(`http_requests_total{app="argonode",version="${APP_VERSION}"} ${httpMetrics.requests_total}`);
   
   // Requests by method
   metrics.push(`# HELP http_requests_by_method_total HTTP requests by method`);
   metrics.push(`# TYPE http_requests_by_method_total counter`);
   Object.entries(httpMetrics.requests_by_method).forEach(([method, count]) => {
-    metrics.push(`http_requests_by_method_total{app="argonode",method="${method}"} ${count}`);
+    metrics.push(`http_requests_by_method_total{app="argonode",version="${APP_VERSION}",method="${method}"} ${count}`);
   });
   
   // Requests by status
   metrics.push(`# HELP http_requests_by_status_total HTTP requests by status class`);
   metrics.push(`# TYPE http_requests_by_status_total counter`);
   Object.entries(httpMetrics.requests_by_status).forEach(([status, count]) => {
-    metrics.push(`http_requests_by_status_total{app="argonode",status="${status}"} ${count}`);
+    metrics.push(`http_requests_by_status_total{app="argonode",version="${APP_VERSION}",status="${status}"} ${count}`);
   });
   
   // Requests by path
   metrics.push(`# HELP http_requests_by_path_total HTTP requests by path`);
   metrics.push(`# TYPE http_requests_by_path_total counter`);
   Object.entries(httpMetrics.requests_by_path).forEach(([path, count]) => {
-    metrics.push(`http_requests_by_path_total{app="argonode",path="${path}"} ${count}`);
+    metrics.push(`http_requests_by_path_total{app="argonode",version="${APP_VERSION}",path="${path}"} ${count}`);
   });
   
   // Active requests
   metrics.push(`# HELP http_active_requests Currently active HTTP requests`);
   metrics.push(`# TYPE http_active_requests gauge`);
-  metrics.push(`http_active_requests{app="argonode"} ${httpMetrics.active_requests}`);
+  metrics.push(`http_active_requests{app="argonode",version="${APP_VERSION}"} ${httpMetrics.active_requests}`);
   
   // Request duration
   metrics.push(`# HELP http_request_duration_ms_sum Sum of HTTP request durations`);
   metrics.push(`# TYPE http_request_duration_ms_sum counter`);
-  metrics.push(`http_request_duration_ms_sum{app="argonode"} ${httpMetrics.request_duration_sum}`);
+  metrics.push(`http_request_duration_ms_sum{app="argonode",version="${APP_VERSION}"} ${httpMetrics.request_duration_sum}`);
   
   metrics.push(`# HELP http_request_duration_ms_count Count of HTTP requests for duration`);
   metrics.push(`# TYPE http_request_duration_ms_count counter`);
-  metrics.push(`http_request_duration_ms_count{app="argonode"} ${httpMetrics.request_duration_count}`);
+  metrics.push(`http_request_duration_ms_count{app="argonode",version="${APP_VERSION}"} ${httpMetrics.request_duration_count}`);
   
   // Average response time
   const avgDuration = httpMetrics.request_duration_count > 0 ? 
     httpMetrics.request_duration_sum / httpMetrics.request_duration_count : 0;
   metrics.push(`# HELP http_request_duration_ms_avg Average HTTP request duration`);
   metrics.push(`# TYPE http_request_duration_ms_avg gauge`);
-  metrics.push(`http_request_duration_ms_avg{app="argonode"} ${avgDuration}`);
+  metrics.push(`http_request_duration_ms_avg{app="argonode",version="${APP_VERSION}"} ${avgDuration}`);
+  
+  // Application version metric
+  metrics.push(`# HELP app_version_info Application version information`);
+  metrics.push(`# TYPE app_version_info gauge`);
+  metrics.push(`app_version_info{app="argonode",version="${APP_VERSION}",node_version="${process.version}"} 1`);
   
   res.set('Content-Type', 'text/plain');
   res.send(metrics.join('\n') + '\n');
@@ -190,8 +205,88 @@ app.get('/health', (req, res) => {
     status: 'OK', 
     timestamp: new Date().toISOString(),
     service: 'argonode',
+    version: APP_VERSION,
     port: PORT,
-    podName: process.env.HOSTNAME || 'unknown-pod'
+    nodeVersion: process.version,
+    podName: process.env.HOSTNAME || 'unknown-pod',
+    uptime: process.uptime()
+  });
+});
+
+/**
+ * @swagger
+ * /version:
+ *   get:
+ *     summary: Get version information
+ *     description: Returns detailed version information about the application and runtime environment
+ *     tags: [Version Management]
+ *     responses:
+ *       200:
+ *         description: Version information retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 application:
+ *                   type: object
+ *                   properties:
+ *                     name:
+ *                       type: string
+ *                       example: "argonode"
+ *                     version:
+ *                       type: string
+ *                       example: "1.0.0"
+ *                     buildDate:
+ *                       type: string
+ *                       format: date-time
+ *                 runtime:
+ *                   type: object
+ *                   properties:
+ *                     nodeVersion:
+ *                       type: string
+ *                       example: "v20.18.1"
+ *                     platform:
+ *                       type: string
+ *                       example: "linux"
+ *                     arch:
+ *                       type: string
+ *                       example: "x64"
+ *                     uptime:
+ *                       type: number
+ *                       description: "Process uptime in seconds"
+ *                 environment:
+ *                   type: object
+ *                   properties:
+ *                     podName:
+ *                       type: string
+ *                     port:
+ *                       type: number
+ *                     nodeEnv:
+ *                       type: string
+ *                 timestamp:
+ *                   type: string
+ *                   format: date-time
+ */
+app.get('/version', (req, res) => {
+  res.json({
+    application: {
+      name: 'argonode',
+      version: APP_VERSION,
+      buildDate: new Date().toISOString()
+    },
+    runtime: {
+      nodeVersion: process.version,
+      platform: process.platform,
+      arch: process.arch,
+      uptime: process.uptime()
+    },
+    environment: {
+      podName: process.env.HOSTNAME || 'unknown-pod',
+      port: PORT,
+      nodeEnv: process.env.NODE_ENV || 'development'
+    },
+    timestamp: new Date().toISOString()
   });
 });
 
@@ -443,7 +538,7 @@ app.use('/api', apiRoutes);
 app.get('/', (req, res) => {
   res.json({
     message: 'ArgoNode API is running!',
-    version: '1.0.0',
+    version: APP_VERSION,
     timestamp: new Date().toISOString(),
     podName: process.env.HOSTNAME || 'unknown-pod'
   });
@@ -460,6 +555,7 @@ app.listen(PORT, '0.0.0.0', () => {
   console.log(`Server is running on port ${PORT}`);
   console.log(`Health check available at http://localhost:${PORT}/health`);
   console.log(`Metrics available at http://localhost:${PORT}/metrics`);
+  console.log(`Version info available at http://localhost:${PORT}/version`);
   console.log(`Main endpoint available at http://localhost:${PORT}/`);
 });
 

@@ -2,6 +2,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const { databaseOperations, databaseOperationDuration, itemsCount } = require('../config/metrics');
 const router = express.Router();
+const patchLogger = require('../middleware/patch-logger'); // Add this line
 
 const podName = process.env.HOSTNAME || 'unknown-pod';
 
@@ -833,6 +834,570 @@ router.get('/items/:id', async (req, res) => {
       return res.status(400).json({ message: 'Invalid item ID format' });
     }
     res.status(500).json({ message: 'Error fetching item', error: error.message });
+  }
+});
+
+/**
+ * @swagger
+ * /api/items/by-patch-status:
+ *   get:
+ *     summary: Get items segregated by patch status
+ *     description: Retrieve items grouped by their patch application status
+ *     tags: [Items, Patch Management]
+ *     responses:
+ *       200:
+ *         description: Items segregated by patch status
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 patched:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/Item'
+ *                 unpatched:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/Item'
+ *                 pending:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/Item'
+ *                 summary:
+ *                   type: object
+ *                   properties:
+ *                     total:
+ *                       type: integer
+ *                     patched:
+ *                       type: integer
+ *                     unpatched:
+ *                       type: integer
+ *                     pending:
+ *                       type: integer
+ */
+router.get('/items/by-patch-status', async (req, res) => {
+  try {
+    const items = await trackDbOperation('find', 'items', () => Item.find());
+    
+    // Simulate patch status logic (you can customize this based on your needs)
+    const patchedItems = items.filter(item => 
+      item.createdAt && new Date(item.createdAt) > new Date('2024-01-01')
+    );
+    const unpatchedItems = items.filter(item => 
+      item.createdAt && new Date(item.createdAt) <= new Date('2024-01-01')
+    );
+    const pendingItems = items.filter(item => 
+      item.name && item.name.toLowerCase().includes('pending')
+    );
+    
+    const result = {
+      patched: patchedItems,
+      unpatched: unpatchedItems,
+      pending: pendingItems,
+      summary: {
+        total: items.length,
+        patched: patchedItems.length,
+        unpatched: unpatchedItems.length,
+        pending: pendingItems.length
+      },
+      nodeVersion: process.version,
+      timestamp: new Date().toISOString()
+    };
+    
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ 
+      message: 'Error fetching items by patch status', 
+      error: error.message 
+    });
+  }
+});
+
+/**
+ * @swagger
+ * /api/items/by-node-version/{version}:
+ *   get:
+ *     summary: Get items by Node.js version
+ *     description: Retrieve items filtered by Node.js version with enhanced compatibility checking and version-specific filtering logic
+ *     tags: [Items, Version Management]
+ *     parameters:
+ *       - in: path
+ *         name: version
+ *         required: true
+ *         description: Node.js version to filter items by (e.g., v20.18.1, v18.17.0, v16.20.0)
+ *         schema:
+ *           type: string
+ *           pattern: '^v\d+\.\d+\.\d+$'
+ *           example: "v20.18.1"
+ *         examples:
+ *           current_version:
+ *             summary: Current Node.js version
+ *             value: "v20.18.1"
+ *           lts_version:
+ *             summary: LTS Node.js version
+ *             value: "v18.17.0"
+ *           legacy_version:
+ *             summary: Legacy Node.js version
+ *             value: "v16.20.0"
+ *     responses:
+ *       200:
+ *         description: Items filtered by Node.js version retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 items:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/Item'
+ *                   description: Array of items compatible with the specified Node.js version
+ *                 requestedVersion:
+ *                   type: string
+ *                   description: The Node.js version that was requested
+ *                   example: "v20.18.1"
+ *                 currentVersion:
+ *                   type: string
+ *                   description: The current Node.js version running on the server
+ *                   example: "v20.18.1"
+ *                 isCurrentVersion:
+ *                   type: boolean
+ *                   description: Whether the requested version matches the current version
+ *                   example: true
+ *                 compatibility:
+ *                   type: string
+ *                   enum: [compatible, partially-compatible, incompatible]
+ *                   description: Compatibility status between requested and current version
+ *                   example: "compatible"
+ *                 count:
+ *                   type: integer
+ *                   description: Number of items found for the specified version
+ *                   example: 15
+ *                 timestamp:
+ *                   type: string
+ *                   format: date-time
+ *                   description: Timestamp when the request was processed
+ *             examples:
+ *               current_version_response:
+ *                 summary: Response for current Node.js version
+ *                 value:
+ *                   items:
+ *                     - _id: "507f1f77bcf86cd799439011"
+ *                       name: "v20 Compatible Item"
+ *                       description: "Item created for Node.js v20.18.1 testing"
+ *                       createdAt: "2023-11-21T10:30:00Z"
+ *                       updatedAt: "2023-12-01T10:30:00Z"
+ *                     - _id: "507f1f77bcf86cd799439012"
+ *                       name: "Modern API Feature"
+ *                       description: "Uses latest Node.js v20 features"
+ *                       createdAt: "2023-11-25T14:15:00Z"
+ *                       updatedAt: "2023-12-01T10:30:00Z"
+ *                   requestedVersion: "v20.18.1"
+ *                   currentVersion: "v20.18.1"
+ *                   isCurrentVersion: true
+ *                   compatibility: "compatible"
+ *                   count: 2
+ *                   timestamp: "2023-12-01T10:30:00Z"
+ *               legacy_version_response:
+ *                 summary: Response for legacy Node.js version
+ *                 value:
+ *                   items:
+ *                     - _id: "507f1f77bcf86cd799439013"
+ *                       name: "v16 Deprecated Item"
+ *                       description: "Old item from Node.js v16.20.0 era"
+ *                       createdAt: "2023-09-22T10:30:00Z"
+ *                       updatedAt: "2023-12-01T10:30:00Z"
+ *                   requestedVersion: "v16.20.0"
+ *                   currentVersion: "v20.18.1"
+ *                   isCurrentVersion: false
+ *                   compatibility: "incompatible"
+ *                   count: 1
+ *                   timestamp: "2023-12-01T10:30:00Z"
+ *       404:
+ *         description: No items found for the specified Node.js version
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 message:
+ *                   type: string
+ *                   example: "No items found for Node.js version v19.0.0"
+ *                 requestedVersion:
+ *                   type: string
+ *                   example: "v19.0.0"
+ *                 currentVersion:
+ *                   type: string
+ *                   example: "v20.18.1"
+ *                 isCurrentVersion:
+ *                   type: boolean
+ *                   example: false
+ *                 compatibility:
+ *                   type: string
+ *                   example: "partially-compatible"
+ *                 suggestion:
+ *                   type: string
+ *                   example: "Try creating items with version-specific names or use the migration API to simulate version changes"
+ *             example:
+ *               message: "No items found for Node.js version v19.0.0"
+ *               requestedVersion: "v19.0.0"
+ *               currentVersion: "v20.18.1"
+ *               isCurrentVersion: false
+ *               compatibility: "partially-compatible"
+ *               suggestion: "Try creating items with version-specific names or use the migration API to simulate version changes"
+ *       500:
+ *         description: Internal server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *             example:
+ *               message: "Error fetching items by Node.js version"
+ *               error: "Database query failed"
+ */
+
+// Add this enhanced version of the by-node-version endpoint (replace the existing one)
+router.get('/items/by-node-version/:version', async (req, res) => {
+  try {
+    const requestedVersion = req.params.version;
+    const items = await trackDbOperation('find', 'items', () => Item.find());
+    
+    let filteredItems;
+    
+    // Enhanced filtering logic for better testing
+    if (requestedVersion === process.version) {
+      // Current version - return recent items (last 30 days)
+      const thirtyDaysAgo = new Date();
+      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+      filteredItems = items.filter(item => 
+        item.createdAt && new Date(item.createdAt) > thirtyDaysAgo
+      );
+    } else if (requestedVersion.startsWith('v18')) {
+      // Node v18.x - return items created 30-60 days ago
+      const thirtyDaysAgo = new Date();
+      thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+      const sixtyDaysAgo = new Date();
+      sixtyDaysAgo.setDate(sixtyDaysAgo.getDate() - 60);
+      filteredItems = items.filter(item => 
+        item.createdAt && 
+        new Date(item.createdAt) <= thirtyDaysAgo && 
+        new Date(item.createdAt) > sixtyDaysAgo
+      );
+    } else if (requestedVersion.startsWith('v16')) {
+      // Node v16.x - return items created more than 60 days ago
+      const sixtyDaysAgo = new Date();
+      sixtyDaysAgo.setDate(sixtyDaysAgo.getDate() - 60);
+      filteredItems = items.filter(item => 
+        item.createdAt && new Date(item.createdAt) <= sixtyDaysAgo
+      );
+    } else {
+      // Other versions - filter by name containing version number
+      const versionNumber = requestedVersion.replace('v', '').split('.')[0];
+      filteredItems = items.filter(item => 
+        item.name && (
+          item.name.toLowerCase().includes(versionNumber) ||
+          item.description.toLowerCase().includes(requestedVersion.toLowerCase())
+        )
+      );
+    }
+    
+    // Add version compatibility info
+    const versionInfo = {
+      requestedVersion,
+      currentVersion: process.version,
+      isCurrentVersion: requestedVersion === process.version,
+      compatibility: getVersionCompatibility(requestedVersion, process.version)
+    };
+    
+    if (filteredItems.length === 0) {
+      return res.status(404).json({
+        message: `No items found for Node.js version ${requestedVersion}`,
+        ...versionInfo,
+        suggestion: `Try creating items with version-specific names or use the migration API to simulate version changes`
+      });
+    }
+    
+    res.json({
+      items: filteredItems,
+      ...versionInfo,
+      count: filteredItems.length,
+      timestamp: new Date().toISOString()
+    });
+  } catch (error) {
+    res.status(500).json({ 
+      message: 'Error fetching items by Node.js version', 
+      error: error.message 
+    });
+  }
+});
+
+// Helper function for version compatibility
+function getVersionCompatibility(requested, current) {
+  const requestedMajor = parseInt(requested.replace('v', '').split('.')[0]);
+  const currentMajor = parseInt(current.replace('v', '').split('.')[0]);
+  
+  if (requestedMajor === currentMajor) return 'compatible';
+  if (Math.abs(requestedMajor - currentMajor) === 1) return 'partially-compatible';
+  return 'incompatible';
+}
+
+/**
+ * @swagger
+ * /api/patch/apply-node-migration:
+ *   post:
+ *     summary: Apply Node.js version migration
+ *     description: Simulate applying a Node.js version migration with patch logging
+ *     tags: [Patch Management, Migration]
+ *     requestBody:
+ *       required: false
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               targetVersion:
+ *                 type: string
+ *                 description: Target Node.js version
+ *                 example: "v20.5.0"
+ *               migrationSteps:
+ *                 type: array
+ *                 items:
+ *                   type: string
+ *                 description: List of migration steps to perform
+ *                 example: ["update-dependencies", "run-tests", "update-config"]
+ *               dryRun:
+ *                 type: boolean
+ *                 description: Whether to perform a dry run
+ *                 default: false
+ *     responses:
+ *       200:
+ *         description: Migration applied successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                 message:
+ *                   type: string
+ *                 migration:
+ *                   type: object
+ *                   properties:
+ *                     fromVersion:
+ *                       type: string
+ *                     toVersion:
+ *                       type: string
+ *                     steps:
+ *                       type: array
+ *                       items:
+ *                         type: string
+ *                     dryRun:
+ *                       type: boolean
+ *                 timestamp:
+ *                   type: string
+ *                   format: date-time
+ *                 podName:
+ *                   type: string
+ *       400:
+ *         description: Invalid migration request
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ */
+router.post('/patch/apply-node-migration', async (req, res) => {
+  try {
+    const { 
+      targetVersion = 'v20.5.0', 
+      migrationSteps = ['update-dependencies', 'run-tests', 'restart-services'],
+      dryRun = false 
+    } = req.body;
+    
+    const currentVersion = process.version;
+    
+    // Validate target version
+    if (targetVersion === currentVersion) {
+      return res.status(400).json({
+        success: false,
+        message: `Already running target version ${targetVersion}`,
+        currentVersion
+      });
+    }
+    
+    // Simulate migration process
+    const migrationId = `migration_${Date.now()}`;
+    const migrationData = {
+      id: migrationId,
+      fromVersion: currentVersion,
+      toVersion: targetVersion,
+      steps: migrationSteps,
+      dryRun,
+      status: dryRun ? 'simulated' : 'applied',
+      timestamp: new Date().toISOString()
+    };
+    
+    // Log the migration as a patch
+    patchLogger.logPatch({
+      type: 'MIGRATION',
+      description: `Node.js version migration from ${currentVersion} to ${targetVersion}${dryRun ? ' (dry run)' : ''}`,
+      details: {
+        migrationId,
+        fromVersion: currentVersion,
+        toVersion: targetVersion,
+        steps: migrationSteps,
+        dryRun,
+        itemsAffected: await Item.countDocuments()
+      },
+      source: 'MIGRATION_API'
+    });
+    
+    // Simulate processing time
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    
+    res.json({
+      success: true,
+      message: `Node.js migration ${dryRun ? 'simulated' : 'applied'} successfully`,
+      migration: migrationData,
+      timestamp: new Date().toISOString(),
+      podName: process.env.HOSTNAME || 'unknown-pod'
+    });
+    
+  } catch (error) {
+    console.error('Migration error:', error);
+    res.status(500).json({ 
+      success: false,
+      message: 'Error applying Node.js migration', 
+      error: error.message 
+    });
+  }
+});
+
+/**
+ * @swagger
+ * /api/items/create-version-test-data:
+ *   post:
+ *     summary: Create version-specific test data
+ *     description: Create test items with different timestamps to simulate Node.js version compatibility testing
+ *     tags: [Items, Testing, Version Management]
+ *     responses:
+ *       201:
+ *         description: Version-specific test items created successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 success:
+ *                   type: boolean
+ *                   example: true
+ *                 message:
+ *                   type: string
+ *                   example: "Created 6 version-specific test items"
+ *                 items:
+ *                   type: array
+ *                   items:
+ *                     $ref: '#/components/schemas/Item'
+ *                   description: Array of created test items with version-specific data
+ *                 timestamp:
+ *                   type: string
+ *                   format: date-time
+ *                   example: "2023-12-01T10:30:00Z"
+ *             example:
+ *               success: true
+ *               message: "Created 6 version-specific test items"
+ *               items:
+ *                 - _id: "507f1f77bcf86cd799439011"
+ *                   name: "v20 Compatible Item"
+ *                   description: "Item created for Node.js v20.18.1 testing"
+ *                   createdAt: "2023-11-21T10:30:00Z"
+ *                   updatedAt: "2023-12-01T10:30:00Z"
+ *                 - _id: "507f1f77bcf86cd799439012"
+ *                   name: "v18 Legacy Item"
+ *                   description: "Item compatible with Node.js v18.17.0"
+ *                   createdAt: "2023-10-17T10:30:00Z"
+ *                   updatedAt: "2023-12-01T10:30:00Z"
+ *                 - _id: "507f1f77bcf86cd799439013"
+ *                   name: "v16 Deprecated Item"
+ *                   description: "Old item from Node.js v16.20.0 era"
+ *                   createdAt: "2023-09-22T10:30:00Z"
+ *                   updatedAt: "2023-12-01T10:30:00Z"
+ *               timestamp: "2023-12-01T10:30:00Z"
+ *       500:
+ *         description: Internal server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *             example:
+ *               message: "Error creating version test data"
+ *               error: "Database insert failed"
+ */
+
+// Add this new endpoint for creating version-specific test data
+router.post('/items/create-version-test-data', async (req, res) => {
+  try {
+    const testItems = [
+      // v20.x items (current)
+      {
+        name: 'v20 Compatible Item',
+        description: 'Item created for Node.js v20.18.1 testing'
+      },
+      {
+        name: 'Modern API Feature',
+        description: 'Uses latest Node.js v20 features'
+      },
+      // v18.x items
+      {
+        name: 'v18 Legacy Item',
+        description: 'Item compatible with Node.js v18.17.0'
+      },
+      {
+        name: 'Stable LTS Feature',
+        description: 'Built for Node.js v18 LTS version'
+      },
+      // v16.x items
+      {
+        name: 'v16 Deprecated Item',
+        description: 'Old item from Node.js v16.20.0 era'
+      },
+      {
+        name: 'Legacy Component',
+        description: 'Requires migration from v16 to newer versions'
+      }
+    ];
+    
+    // Create items with different timestamps to simulate different versions
+    const createdItems = [];
+    for (let i = 0; i < testItems.length; i++) {
+      const item = testItems[i];
+      const newItem = new Item(item);
+      
+      // Adjust creation date based on version
+      if (item.name.includes('v16')) {
+        newItem.createdAt = new Date(Date.now() - (70 * 24 * 60 * 60 * 1000)); // 70 days ago
+      } else if (item.name.includes('v18')) {
+        newItem.createdAt = new Date(Date.now() - (45 * 24 * 60 * 60 * 1000)); // 45 days ago
+      } else {
+        newItem.createdAt = new Date(Date.now() - (10 * 24 * 60 * 60 * 1000)); // 10 days ago
+      }
+      
+      const savedItem = await newItem.save();
+      createdItems.push(savedItem);
+    }
+    
+    res.status(201).json({
+      success: true,
+      message: `Created ${createdItems.length} version-specific test items`,
+      items: createdItems,
+      timestamp: new Date().toISOString()
+    });
+  } catch (error) {
+    res.status(500).json({ 
+      message: 'Error creating version test data', 
+      error: error.message 
+    });
   }
 });
 
