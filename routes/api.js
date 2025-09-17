@@ -1476,8 +1476,6 @@ router.post('/security/patch', async (req, res) => {
   }
 });
 
-// Add these routes to your existing api.js file
-
 // Security demonstration routes
 router.get('/security/dashboard', (req, res) => {
   res.redirect('/security-dashboard');

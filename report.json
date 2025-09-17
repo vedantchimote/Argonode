@@ -1,34 +1,34 @@
 {
   "SchemaVersion": 2,
-  "CreatedAt": "2025-09-17T12:22:02.7302662+05:30",
+  "CreatedAt": "2025-09-17T15:01:31.5020115+05:30",
   "ArtifactName": "hpcie-harbornode.pune.cdac.in/argonode/argonode:latest",
   "ArtifactType": "container_image",
   "Metadata": {
-    "Size": 256312320,
+    "Size": 228920832,
     "OS": {
       "Family": "alpine",
       "Name": "3.22.1"
     },
-    "ImageID": "sha256:0a925e030f5e76fbb800924c8600a5cf37f1886a1700a4322cb97c02ae53b549",
+    "ImageID": "sha256:8bb8495e2ae6377c9fc82843d471e0231e7251ad521d0ffcbf87ed15cbac8705",
     "DiffIDs": [
       "sha256:418dccb7d85a63a6aa574439840f7a6fa6fd2321b3e2394568a317735e867d35",
-      "sha256:de2a20a843eb35e20246aac401fda0b9f97a35a228aac890fe2151143aa5579a",
-      "sha256:f989e5786d606aafaa8e39cae4c8275d65fcfd631affd9834e56c2a8ad8a8878",
-      "sha256:087fdc99068bb4b5ac9e18537183b590900e9a5a685ef114259bbb9c2df1ea58",
-      "sha256:39882f8a53da74af3a1d7a9b7860bdf255b4a27768f176a71deba880731821bc",
-      "sha256:43a83e3c56bdbc039384bae501f2e4dd93fd87eeee008facc156a7d260be7176",
-      "sha256:f1b98166ded989f7ba39cffd80f4e43fe1c207fb556867142657b8388d9a3b35",
-      "sha256:6b34d5d05051416015e1d5d277fcba934e06bed1cad34e8c1579d5ff2f9b3469",
-      "sha256:11b0d0de13cc26361b880656d7c6de2334b683df7c2f8c544b761a97c524d064",
-      "sha256:6204b31571433c5a8f1b6e7fac09011c836a44ab50a57ef52e6a07e10a1b5289",
-      "sha256:687162bd00b82f5e2871bbece7dbd2e7c5bd5509b26ee7fe4d72f0145154d1b2"
+      "sha256:689195d1c9adf3fad82fbd3e2d279fa1bee001c73287e7e9ee2ed7a1881f2424",
+      "sha256:fddb0c9d0c8fa53f1466bdcc0baf00ad6ab1f3b5bcc5bdd152d3ce98f88c8a16",
+      "sha256:00d0857b2a165e6b4dd62bd0d23f87e4e63a809a02b77333fe4351adadd52da7",
+      "sha256:092033481f9bc1e2940e3de54d04c080cad6e698ff9d44879f53d2635287fc33",
+      "sha256:a6824358b764a9d37efe579da97d9785d7731a3a445f5c0b2eb4f088e954748d",
+      "sha256:d964c2aff9d3cc7f27e647a46e80d2694b2e24a5581d33fad739eead3436353b",
+      "sha256:f70cfa23783e0a35333bcb9eaada557e9cf54af3a48dcd30e4710c5b1003b958",
+      "sha256:3b84b27ba3dfa76724aba5e68c2f880ccec57601fd0b51da73db44f78b269d5e",
+      "sha256:5eb98eceebd8aca0642c3977ef8ed02b7c61316bce1cc92552744eb19ed1efca",
+      "sha256:01ca0972efdc9944f4070ebf42575fc53f8c2d1efbb1deecc026a1aa22791829"
     ],
     "RepoTags": [
       "hpcie-harbornode.pune.cdac.in/argonode/argonode:latest"
     ],
     "ImageConfig": {
       "architecture": "amd64",
-      "created": "2025-09-17T06:51:53.957797672Z",
+      "created": "2025-09-17T09:31:22.471337333Z",
       "history": [
         {
           "created": "2025-07-15T11:01:16Z",
@@ -42,93 +42,93 @@
           "empty_layer": true
         },
         {
-          "created": "2025-08-28T22:35:08Z",
-          "created_by": "ENV NODE_VERSION=22.19.0",
+          "created": "2025-09-03T19:47:58Z",
+          "created_by": "ENV NODE_VERSION=20.19.5",
           "comment": "buildkit.dockerfile.v0",
           "empty_layer": true
         },
         {
-          "created": "2025-08-28T22:35:08Z",
-          "created_by": "RUN /bin/sh -c addgroup -g 1000 node     \u0026\u0026 adduser -u 1000 -G node -s /bin/sh -D node     \u0026\u0026 apk add --no-cache         libstdc++     \u0026\u0026 apk add --no-cache --virtual .build-deps         curl     \u0026\u0026 ARCH= OPENSSL_ARCH='linux*' \u0026\u0026 alpineArch=\"$(apk --print-arch)\"       \u0026\u0026 case \"${alpineArch##*-}\" in         x86_64) ARCH='x64' CHECKSUM=\"b2eb68fe2dae8c7a7d27255a4fcff6292179a6089835879932b2641aad0bc9d9\" OPENSSL_ARCH=linux-x86_64;;         x86) OPENSSL_ARCH=linux-elf;;         aarch64) OPENSSL_ARCH=linux-aarch64;;         arm*) OPENSSL_ARCH=linux-armv4;;         ppc64le) OPENSSL_ARCH=linux-ppc64le;;         s390x) OPENSSL_ARCH=linux-s390x;;         *) ;;       esac   \u0026\u0026 if [ -n \"${CHECKSUM}\" ]; then     set -eu;     curl -fsSLO --compressed \"https://unofficial-builds.nodejs.org/download/release/v$NODE_VERSION/node-v$NODE_VERSION-linux-$ARCH-musl.tar.xz\";     echo \"$CHECKSUM  node-v$NODE_VERSION-linux-$ARCH-musl.tar.xz\" | sha256sum -c -       \u0026\u0026 tar -xJf \"node-v$NODE_VERSION-linux-$ARCH-musl.tar.xz\" -C /usr/local --strip-components=1 --no-same-owner       \u0026\u0026 ln -s /usr/local/bin/node /usr/local/bin/nodejs;   else     echo \"Building from source\"     \u0026\u0026 apk add --no-cache --virtual .build-deps-full         binutils-gold         g++         gcc         gnupg         libgcc         linux-headers         make         python3         py-setuptools     \u0026\u0026 export GNUPGHOME=\"$(mktemp -d)\"     \u0026\u0026 for key in       5BE8A3F6C8A5C01D106C0AD820B1A390B168D356       DD792F5973C6DE52C432CBDAC77ABFA00DDBF2B7       CC68F5A3106FF448322E48ED27F5E38D5B0A215F       8FCCA13FEF1D0C2E91008E09770F7A9A5AE15600       890C08DB8579162FEE0DF9DB8BEAB4DFCF555EF4       C82FA3AE1CBEDC6BE46B9360C43CEC45C17AB93C       108F52B48DB57BB0CC439B2997B01419BD92F80A       A363A499291CBBC940DD62E41F10027AF002F8B0     ; do       { gpg --batch --keyserver hkps://keys.openpgp.org --recv-keys \"$key\" \u0026\u0026 gpg --batch --fingerprint \"$key\"; } ||       { gpg --batch --keyserver keyserver.ubuntu.com --recv-keys \"$key\" \u0026\u0026 gpg --batch --fingerprint \"$key\"; } ;     done     \u0026\u0026 curl -fsSLO --compressed \"https://nodejs.org/dist/v$NODE_VERSION/node-v$NODE_VERSION.tar.xz\"     \u0026\u0026 curl -fsSLO --compressed \"https://nodejs.org/dist/v$NODE_VERSION/SHASUMS256.txt.asc\"     \u0026\u0026 gpg --batch --decrypt --output SHASUMS256.txt SHASUMS256.txt.asc     \u0026\u0026 gpgconf --kill all     \u0026\u0026 rm -rf \"$GNUPGHOME\"     \u0026\u0026 grep \" node-v$NODE_VERSION.tar.xz\\$\" SHASUMS256.txt | sha256sum -c -     \u0026\u0026 tar -xf \"node-v$NODE_VERSION.tar.xz\"     \u0026\u0026 cd \"node-v$NODE_VERSION\"     \u0026\u0026 ./configure     \u0026\u0026 make -j$(getconf _NPROCESSORS_ONLN) V=     \u0026\u0026 make install     \u0026\u0026 apk del .build-deps-full     \u0026\u0026 cd ..     \u0026\u0026 rm -Rf \"node-v$NODE_VERSION\"     \u0026\u0026 rm \"node-v$NODE_VERSION.tar.xz\" SHASUMS256.txt.asc SHASUMS256.txt;   fi   \u0026\u0026 rm -f \"node-v$NODE_VERSION-linux-$ARCH-musl.tar.xz\"   \u0026\u0026 find /usr/local/include/node/openssl/archs -mindepth 1 -maxdepth 1 ! -name \"$OPENSSL_ARCH\" -exec rm -rf {} \\;   \u0026\u0026 apk del .build-deps   \u0026\u0026 node --version   \u0026\u0026 npm --version   \u0026\u0026 rm -rf /tmp/* # buildkit",
+          "created": "2025-09-03T19:47:58Z",
+          "created_by": "RUN /bin/sh -c addgroup -g 1000 node     \u0026\u0026 adduser -u 1000 -G node -s /bin/sh -D node     \u0026\u0026 apk add --no-cache         libstdc++     \u0026\u0026 apk add --no-cache --virtual .build-deps         curl     \u0026\u0026 ARCH= OPENSSL_ARCH='linux*' \u0026\u0026 alpineArch=\"$(apk --print-arch)\"       \u0026\u0026 case \"${alpineArch##*-}\" in         x86_64) ARCH='x64' CHECKSUM=\"3ea6ae2833f2d75e4d84731a9c01f50eff5198d78f724fa673281468e1c2077b\" OPENSSL_ARCH=linux-x86_64;;         x86) OPENSSL_ARCH=linux-elf;;         aarch64) OPENSSL_ARCH=linux-aarch64;;         arm*) OPENSSL_ARCH=linux-armv4;;         ppc64le) OPENSSL_ARCH=linux-ppc64le;;         s390x) OPENSSL_ARCH=linux-s390x;;         *) ;;       esac   \u0026\u0026 if [ -n \"${CHECKSUM}\" ]; then     set -eu;     curl -fsSLO --compressed \"https://unofficial-builds.nodejs.org/download/release/v$NODE_VERSION/node-v$NODE_VERSION-linux-$ARCH-musl.tar.xz\";     echo \"$CHECKSUM  node-v$NODE_VERSION-linux-$ARCH-musl.tar.xz\" | sha256sum -c -       \u0026\u0026 tar -xJf \"node-v$NODE_VERSION-linux-$ARCH-musl.tar.xz\" -C /usr/local --strip-components=1 --no-same-owner       \u0026\u0026 ln -s /usr/local/bin/node /usr/local/bin/nodejs;   else     echo \"Building from source\"     \u0026\u0026 apk add --no-cache --virtual .build-deps-full         binutils-gold         g++         gcc         gnupg         libgcc         linux-headers         make         python3         py-setuptools     \u0026\u0026 export GNUPGHOME=\"$(mktemp -d)\"     \u0026\u0026 for key in       5BE8A3F6C8A5C01D106C0AD820B1A390B168D356       DD792F5973C6DE52C432CBDAC77ABFA00DDBF2B7       CC68F5A3106FF448322E48ED27F5E38D5B0A215F       8FCCA13FEF1D0C2E91008E09770F7A9A5AE15600       890C08DB8579162FEE0DF9DB8BEAB4DFCF555EF4       C82FA3AE1CBEDC6BE46B9360C43CEC45C17AB93C       108F52B48DB57BB0CC439B2997B01419BD92F80A       A363A499291CBBC940DD62E41F10027AF002F8B0     ; do       { gpg --batch --keyserver hkps://keys.openpgp.org --recv-keys \"$key\" \u0026\u0026 gpg --batch --fingerprint \"$key\"; } ||       { gpg --batch --keyserver keyserver.ubuntu.com --recv-keys \"$key\" \u0026\u0026 gpg --batch --fingerprint \"$key\"; } ;     done     \u0026\u0026 curl -fsSLO --compressed \"https://nodejs.org/dist/v$NODE_VERSION/node-v$NODE_VERSION.tar.xz\"     \u0026\u0026 curl -fsSLO --compressed \"https://nodejs.org/dist/v$NODE_VERSION/SHASUMS256.txt.asc\"     \u0026\u0026 gpg --batch --decrypt --output SHASUMS256.txt SHASUMS256.txt.asc     \u0026\u0026 gpgconf --kill all     \u0026\u0026 rm -rf \"$GNUPGHOME\"     \u0026\u0026 grep \" node-v$NODE_VERSION.tar.xz\\$\" SHASUMS256.txt | sha256sum -c -     \u0026\u0026 tar -xf \"node-v$NODE_VERSION.tar.xz\"     \u0026\u0026 cd \"node-v$NODE_VERSION\"     \u0026\u0026 ./configure     \u0026\u0026 make -j$(getconf _NPROCESSORS_ONLN) V=     \u0026\u0026 make install     \u0026\u0026 apk del .build-deps-full     \u0026\u0026 cd ..     \u0026\u0026 rm -Rf \"node-v$NODE_VERSION\"     \u0026\u0026 rm \"node-v$NODE_VERSION.tar.xz\" SHASUMS256.txt.asc SHASUMS256.txt;   fi   \u0026\u0026 rm -f \"node-v$NODE_VERSION-linux-$ARCH-musl.tar.xz\"   \u0026\u0026 find /usr/local/include/node/openssl/archs -mindepth 1 -maxdepth 1 ! -name \"$OPENSSL_ARCH\" -exec rm -rf {} \\;   \u0026\u0026 apk del .build-deps   \u0026\u0026 node --version   \u0026\u0026 npm --version   \u0026\u0026 rm -rf /tmp/* # buildkit",
           "comment": "buildkit.dockerfile.v0"
         },
         {
-          "created": "2025-08-28T22:35:08Z",
+          "created": "2025-09-03T19:47:58Z",
           "created_by": "ENV YARN_VERSION=1.22.22",
           "comment": "buildkit.dockerfile.v0",
           "empty_layer": true
         },
         {
-          "created": "2025-08-28T22:35:08Z",
+          "created": "2025-09-03T19:47:58Z",
           "created_by": "RUN /bin/sh -c apk add --no-cache --virtual .build-deps-yarn curl gnupg tar   \u0026\u0026 export GNUPGHOME=\"$(mktemp -d)\"   \u0026\u0026 for key in     6A010C5166006599AA17F08146C2130DFD2497F5   ; do     { gpg --batch --keyserver hkps://keys.openpgp.org --recv-keys \"$key\" \u0026\u0026 gpg --batch --fingerprint \"$key\"; } ||     { gpg --batch --keyserver keyserver.ubuntu.com --recv-keys \"$key\" \u0026\u0026 gpg --batch --fingerprint \"$key\"; } ;   done   \u0026\u0026 curl -fsSLO --compressed \"https://yarnpkg.com/downloads/$YARN_VERSION/yarn-v$YARN_VERSION.tar.gz\"   \u0026\u0026 curl -fsSLO --compressed \"https://yarnpkg.com/downloads/$YARN_VERSION/yarn-v$YARN_VERSION.tar.gz.asc\"   \u0026\u0026 gpg --batch --verify yarn-v$YARN_VERSION.tar.gz.asc yarn-v$YARN_VERSION.tar.gz   \u0026\u0026 gpgconf --kill all   \u0026\u0026 rm -rf \"$GNUPGHOME\"   \u0026\u0026 mkdir -p /opt   \u0026\u0026 tar -xzf yarn-v$YARN_VERSION.tar.gz -C /opt/   \u0026\u0026 ln -s /opt/yarn-v$YARN_VERSION/bin/yarn /usr/local/bin/yarn   \u0026\u0026 ln -s /opt/yarn-v$YARN_VERSION/bin/yarnpkg /usr/local/bin/yarnpkg   \u0026\u0026 rm yarn-v$YARN_VERSION.tar.gz.asc yarn-v$YARN_VERSION.tar.gz   \u0026\u0026 apk del .build-deps-yarn   \u0026\u0026 yarn --version   \u0026\u0026 rm -rf /tmp/* # buildkit",
           "comment": "buildkit.dockerfile.v0"
         },
         {
-          "created": "2025-08-28T22:35:08Z",
+          "created": "2025-09-03T19:47:58Z",
           "created_by": "COPY docker-entrypoint.sh /usr/local/bin/ # buildkit",
           "comment": "buildkit.dockerfile.v0"
         },
         {
-          "created": "2025-08-28T22:35:08Z",
+          "created": "2025-09-03T19:47:58Z",
           "created_by": "ENTRYPOINT [\"docker-entrypoint.sh\"]",
           "comment": "buildkit.dockerfile.v0",
           "empty_layer": true
         },
         {
-          "created": "2025-08-28T22:35:08Z",
+          "created": "2025-09-03T19:47:58Z",
           "created_by": "CMD [\"node\"]",
           "comment": "buildkit.dockerfile.v0",
           "empty_layer": true
         },
         {
-          "created": "2025-09-10T12:10:56Z",
+          "created": "2025-09-10T12:09:06Z",
           "created_by": "WORKDIR /app",
           "comment": "buildkit.dockerfile.v0"
         },
         {
-          "created": "2025-09-17T06:51:32Z",
+          "created": "2025-09-16T10:39:30Z",
           "created_by": "COPY package*.json ./ # buildkit",
           "comment": "buildkit.dockerfile.v0"
         },
         {
-          "created": "2025-09-17T06:51:41Z",
+          "created": "2025-09-16T10:39:40Z",
           "created_by": "RUN /bin/sh -c npm install --only=production # buildkit",
           "comment": "buildkit.dockerfile.v0"
         },
         {
-          "created": "2025-09-17T06:51:41Z",
+          "created": "2025-09-17T09:31:07Z",
           "created_by": "COPY . . # buildkit",
           "comment": "buildkit.dockerfile.v0"
         },
         {
-          "created": "2025-09-17T06:51:41Z",
+          "created": "2025-09-17T09:31:08Z",
           "created_by": "RUN /bin/sh -c addgroup -g 1001 -S nodejs # buildkit",
           "comment": "buildkit.dockerfile.v0"
         },
         {
-          "created": "2025-09-17T06:51:42Z",
+          "created": "2025-09-17T09:31:09Z",
           "created_by": "RUN /bin/sh -c adduser -S nodejs -u 1001 # buildkit",
           "comment": "buildkit.dockerfile.v0"
         },
         {
-          "created": "2025-09-17T06:51:53Z",
+          "created": "2025-09-17T09:31:22Z",
           "created_by": "RUN /bin/sh -c chown -R nodejs:nodejs /app # buildkit",
           "comment": "buildkit.dockerfile.v0"
         },
         {
-          "created": "2025-09-17T06:51:53Z",
+          "created": "2025-09-17T09:31:22Z",
           "created_by": "USER nodejs",
           "comment": "buildkit.dockerfile.v0",
           "empty_layer": true
         },
         {
-          "created": "2025-09-17T06:51:53Z",
+          "created": "2025-09-17T09:31:22Z",
           "created_by": "EXPOSE map[4000/tcp:{}]",
           "comment": "buildkit.dockerfile.v0",
           "empty_layer": true
         },
         {
-          "created": "2025-09-17T06:51:53Z",
+          "created": "2025-09-17T09:31:22Z",
           "created_by": "CMD [\"npm\" \"start\"]",
           "comment": "buildkit.dockerfile.v0",
           "empty_layer": true
@@ -139,16 +139,16 @@
         "type": "layers",
         "diff_ids": [
           "sha256:418dccb7d85a63a6aa574439840f7a6fa6fd2321b3e2394568a317735e867d35",
-          "sha256:de2a20a843eb35e20246aac401fda0b9f97a35a228aac890fe2151143aa5579a",
-          "sha256:f989e5786d606aafaa8e39cae4c8275d65fcfd631affd9834e56c2a8ad8a8878",
-          "sha256:087fdc99068bb4b5ac9e18537183b590900e9a5a685ef114259bbb9c2df1ea58",
-          "sha256:39882f8a53da74af3a1d7a9b7860bdf255b4a27768f176a71deba880731821bc",
-          "sha256:43a83e3c56bdbc039384bae501f2e4dd93fd87eeee008facc156a7d260be7176",
-          "sha256:f1b98166ded989f7ba39cffd80f4e43fe1c207fb556867142657b8388d9a3b35",
-          "sha256:6b34d5d05051416015e1d5d277fcba934e06bed1cad34e8c1579d5ff2f9b3469",
-          "sha256:11b0d0de13cc26361b880656d7c6de2334b683df7c2f8c544b761a97c524d064",
-          "sha256:6204b31571433c5a8f1b6e7fac09011c836a44ab50a57ef52e6a07e10a1b5289",
-          "sha256:687162bd00b82f5e2871bbece7dbd2e7c5bd5509b26ee7fe4d72f0145154d1b2"
+          "sha256:689195d1c9adf3fad82fbd3e2d279fa1bee001c73287e7e9ee2ed7a1881f2424",
+          "sha256:fddb0c9d0c8fa53f1466bdcc0baf00ad6ab1f3b5bcc5bdd152d3ce98f88c8a16",
+          "sha256:00d0857b2a165e6b4dd62bd0d23f87e4e63a809a02b77333fe4351adadd52da7",
+          "sha256:092033481f9bc1e2940e3de54d04c080cad6e698ff9d44879f53d2635287fc33",
+          "sha256:a6824358b764a9d37efe579da97d9785d7731a3a445f5c0b2eb4f088e954748d",
+          "sha256:d964c2aff9d3cc7f27e647a46e80d2694b2e24a5581d33fad739eead3436353b",
+          "sha256:f70cfa23783e0a35333bcb9eaada557e9cf54af3a48dcd30e4710c5b1003b958",
+          "sha256:3b84b27ba3dfa76724aba5e68c2f880ccec57601fd0b51da73db44f78b269d5e",
+          "sha256:5eb98eceebd8aca0642c3977ef8ed02b7c61316bce1cc92552744eb19ed1efca",
+          "sha256:01ca0972efdc9944f4070ebf42575fc53f8c2d1efbb1deecc026a1aa22791829"
         ]
       },
       "config": {
@@ -161,7 +161,7 @@
         ],
         "Env": [
           "PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
-          "NODE_VERSION=22.19.0",
+          "NODE_VERSION=20.19.5",
           "YARN_VERSION=1.22.22"
         ],
         "User": "nodejs",
@@ -178,44 +178,44 @@
         "DiffID": "sha256:418dccb7d85a63a6aa574439840f7a6fa6fd2321b3e2394568a317735e867d35"
       },
       {
-        "Size": 148397568,
-        "DiffID": "sha256:de2a20a843eb35e20246aac401fda0b9f97a35a228aac890fe2151143aa5579a"
+        "Size": 122880512,
+        "DiffID": "sha256:689195d1c9adf3fad82fbd3e2d279fa1bee001c73287e7e9ee2ed7a1881f2424"
       },
       {
         "Size": 5389824,
-        "DiffID": "sha256:f989e5786d606aafaa8e39cae4c8275d65fcfd631affd9834e56c2a8ad8a8878"
+        "DiffID": "sha256:fddb0c9d0c8fa53f1466bdcc0baf00ad6ab1f3b5bcc5bdd152d3ce98f88c8a16"
       },
       {
         "Size": 3584,
-        "DiffID": "sha256:087fdc99068bb4b5ac9e18537183b590900e9a5a685ef114259bbb9c2df1ea58"
+        "DiffID": "sha256:00d0857b2a165e6b4dd62bd0d23f87e4e63a809a02b77333fe4351adadd52da7"
       },
       {
         "Size": 1536,
-        "DiffID": "sha256:39882f8a53da74af3a1d7a9b7860bdf255b4a27768f176a71deba880731821bc"
+        "DiffID": "sha256:092033481f9bc1e2940e3de54d04c080cad6e698ff9d44879f53d2635287fc33"
       },
       {
         "Size": 211456,
-        "DiffID": "sha256:43a83e3c56bdbc039384bae501f2e4dd93fd87eeee008facc156a7d260be7176"
+        "DiffID": "sha256:a6824358b764a9d37efe579da97d9785d7731a3a445f5c0b2eb4f088e954748d"
       },
       {
-        "Size": 52475904,
-        "DiffID": "sha256:f1b98166ded989f7ba39cffd80f4e43fe1c207fb556867142657b8388d9a3b35"
+        "Size": 50543104,
+        "DiffID": "sha256:d964c2aff9d3cc7f27e647a46e80d2694b2e24a5581d33fad739eead3436353b"
       },
       {
-        "Size": 903168,
-        "DiffID": "sha256:6b34d5d05051416015e1d5d277fcba934e06bed1cad34e8c1579d5ff2f9b3469"
+        "Size": 932352,
+        "DiffID": "sha256:f70cfa23783e0a35333bcb9eaada557e9cf54af3a48dcd30e4710c5b1003b958"
       },
       {
         "Size": 4608,
-        "DiffID": "sha256:11b0d0de13cc26361b880656d7c6de2334b683df7c2f8c544b761a97c524d064"
+        "DiffID": "sha256:3b84b27ba3dfa76724aba5e68c2f880ccec57601fd0b51da73db44f78b269d5e"
       },
       {
         "Size": 10752,
-        "DiffID": "sha256:6204b31571433c5a8f1b6e7fac09011c836a44ab50a57ef52e6a07e10a1b5289"
+        "DiffID": "sha256:5eb98eceebd8aca0642c3977ef8ed02b7c61316bce1cc92552744eb19ed1efca"
       },
       {
-        "Size": 40317440,
-        "DiffID": "sha256:687162bd00b82f5e2871bbece7dbd2e7c5bd5509b26ee7fe4d72f0145154d1b2"
+        "Size": 40346624,
+        "DiffID": "sha256:01ca0972efdc9944f4070ebf42575fc53f8c2d1efbb1deecc026a1aa22791829"
       }
     ]
   },
@@ -228,7 +228,133 @@
     {
       "Target": "Node.js",
       "Class": "lang-pkgs",
-      "Type": "node-pkg"
+      "Type": "node-pkg",
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "CVE-2025-5889",
+          "PkgID": "brace-expansion@2.0.1",
+          "PkgName": "brace-expansion",
+          "PkgPath": "usr/local/lib/node_modules/npm/node_modules/brace-expansion/package.json",
+          "PkgIdentifier": {
+            "PURL": "pkg:npm/brace-expansion@2.0.1",
+            "UID": "5312e61c89337017"
+          },
+          "InstalledVersion": "2.0.1",
+          "FixedVersion": "2.0.2, 1.1.12, 3.0.1, 4.0.1",
+          "Status": "fixed",
+          "Layer": {
+            "DiffID": "sha256:689195d1c9adf3fad82fbd3e2d279fa1bee001c73287e7e9ee2ed7a1881f2424"
+          },
+          "SeveritySource": "ghsa",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2025-5889",
+          "DataSource": {
+            "ID": "ghsa",
+            "Name": "GitHub Security Advisory npm",
+            "URL": "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Anpm"
+          },
+          "Title": "brace-expansion: juliangruber brace-expansion index.js expand redos",
+          "Description": "A vulnerability was found in juliangruber brace-expansion up to 1.1.11/2.0.1/3.0.0/4.0.0. It has been rated as problematic. Affected by this issue is the function expand of the file index.js. The manipulation leads to inefficient regular expression complexity. The attack may be launched remotely. The complexity of an attack is rather high. The exploitation is known to be difficult. The exploit has been disclosed to the public and may be used. Upgrading to version 1.1.12, 2.0.2, 3.0.1 and 4.0.1 is able to address this issue. The name of the patch is a5b98a4f30d7813266b221435e1eaaf25a1b0ac5. It is recommended to upgrade the affected component.",
+          "Severity": "LOW",
+          "CweIDs": [
+            "CWE-400",
+            "CWE-1333"
+          ],
+          "VendorSeverity": {
+            "amazon": 2,
+            "ghsa": 1,
+            "redhat": 1
+          },
+          "CVSS": {
+            "ghsa": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:N/I:N/A:L",
+              "V3Score": 3.1
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:N/I:N/A:L",
+              "V3Score": 3.1
+            }
+          },
+          "References": [
+            "https://access.redhat.com/security/cve/CVE-2025-5889",
+            "https://gist.github.com/mmmsssttt404/37a40ce7d6e5ca604858fe30814d9466",
+            "https://github.com/juliangruber/brace-expansion",
+            "https://github.com/juliangruber/brace-expansion/commit/0b6a9781e18e9d2769bb2931f4856d1360243ed2",
+            "https://github.com/juliangruber/brace-expansion/commit/15f9b3c75ebf5988198241fecaebdc45eff28a9f",
+            "https://github.com/juliangruber/brace-expansion/commit/36603d5f3599a37af9e85eda30acd7d28599c36e",
+            "https://github.com/juliangruber/brace-expansion/commit/c3c73c8b088defc70851843be88ccc3af08e7217",
+            "https://github.com/juliangruber/brace-expansion/pull/65/commits/a5b98a4f30d7813266b221435e1eaaf25a1b0ac5",
+            "https://github.com/juliangruber/brace-expansion/releases/tag/v4.0.1",
+            "https://nvd.nist.gov/vuln/detail/CVE-2025-5889",
+            "https://vuldb.com/?ctiid.311660",
+            "https://vuldb.com/?id.311660",
+            "https://vuldb.com/?submit.585717",
+            "https://www.cve.org/CVERecord?id=CVE-2025-5889"
+          ],
+          "PublishedDate": "2025-06-09T19:15:25.46Z",
+          "LastModifiedDate": "2025-06-12T16:06:47.857Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2024-21538",
+          "PkgID": "cross-spawn@7.0.3",
+          "PkgName": "cross-spawn",
+          "PkgPath": "usr/local/lib/node_modules/npm/node_modules/cross-spawn/package.json",
+          "PkgIdentifier": {
+            "PURL": "pkg:npm/cross-spawn@7.0.3",
+            "UID": "480da04347e2e299"
+          },
+          "InstalledVersion": "7.0.3",
+          "FixedVersion": "7.0.5, 6.0.6",
+          "Status": "fixed",
+          "Layer": {
+            "DiffID": "sha256:689195d1c9adf3fad82fbd3e2d279fa1bee001c73287e7e9ee2ed7a1881f2424"
+          },
+          "SeveritySource": "ghsa",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2024-21538",
+          "DataSource": {
+            "ID": "ghsa",
+            "Name": "GitHub Security Advisory npm",
+            "URL": "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Anpm"
+          },
+          "Title": "cross-spawn: regular expression denial of service",
+          "Description": "Versions of the package cross-spawn before 6.0.6, from 7.0.0 and before 7.0.5 are vulnerable to Regular Expression Denial of Service (ReDoS) due to improper input sanitization. An attacker can increase the CPU usage and crash the program by crafting a very large and well crafted string.",
+          "Severity": "HIGH",
+          "CweIDs": [
+            "CWE-1333"
+          ],
+          "VendorSeverity": {
+            "amazon": 2,
+            "azure": 3,
+            "cbl-mariner": 3,
+            "ghsa": 3,
+            "redhat": 1
+          },
+          "CVSS": {
+            "ghsa": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+              "V3Score": 7.5
+            },
+            "redhat": {
+              "V3Vector": "CVSS:3.1/AV:L/AC:H/PR:L/UI:R/S:U/C:N/I:N/A:H",
+              "V3Score": 4.4
+            }
+          },
+          "References": [
+            "https://access.redhat.com/security/cve/CVE-2024-21538",
+            "https://github.com/moxystudio/node-cross-spawn",
+            "https://github.com/moxystudio/node-cross-spawn/commit/5ff3a07d9add449021d806e45c4168203aa833ff",
+            "https://github.com/moxystudio/node-cross-spawn/commit/640d391fde65388548601d95abedccc12943374f",
+            "https://github.com/moxystudio/node-cross-spawn/commit/d35c865b877d2f9ded7c1ed87521c2fdb689c8dd",
+            "https://github.com/moxystudio/node-cross-spawn/issues/165",
+            "https://github.com/moxystudio/node-cross-spawn/pull/160",
+            "https://nvd.nist.gov/vuln/detail/CVE-2024-21538",
+            "https://security.snyk.io/vuln/SNYK-JAVA-ORGWEBJARSNPM-8366349",
+            "https://security.snyk.io/vuln/SNYK-JS-CROSSSPAWN-8303230",
+            "https://www.cve.org/CVERecord?id=CVE-2024-21538"
+          ],
+          "PublishedDate": "2024-11-08T05:15:06.453Z",
+          "LastModifiedDate": "2025-05-20T15:16:03.53Z"
+        }
+      ]
     },
     {
       "Target": "/app/k8s/harbor-secret.yaml",
@@ -277,7 +403,7 @@
           },
           "Match": "  .dockerconfigjson: ************************************************************************************************************************************************************************",
           "Layer": {
-            "DiffID": "sha256:687162bd00b82f5e2871bbece7dbd2e7c5bd5509b26ee7fe4d72f0145154d1b2",
+            "DiffID": "sha256:01ca0972efdc9944f4070ebf42575fc53f8c2d1efbb1deecc026a1aa22791829",
             "CreatedBy": "RUN /bin/sh -c chown -R nodejs:nodejs /app # buildkit"
           },
           "Offset": 162
