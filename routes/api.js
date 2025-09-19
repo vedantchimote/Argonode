@@ -20,6 +20,17 @@ const itemSchema = new mongoose.Schema({
   timestamps: true
 });
 
+function getVersionCompatibility(itemVersion, serverVersion) {
+  if (!itemVersion || !serverVersion) return 'unknown';
+  
+  const itemMajor = parseInt(itemVersion.replace('v', '').split('.')[0]);
+  const serverMajor = parseInt(serverVersion.replace('v', '').split('.')[0]);
+  
+  if (itemMajor === serverMajor) return 'compatible';
+  if (Math.abs(itemMajor - serverMajor) === 1) return 'partially-compatible';
+  return 'incompatible';
+}
+
 const Item = mongoose.model('Item', itemSchema);
 
 // Helper function to track database operations
@@ -610,25 +621,85 @@ setInterval(updateItemsCount, 30000);
  */
 
 // POST a new item
+// router.post('/items', async (req, res) => {
+//   try {
+//     const { name, description } = req.body;
+    
+//     if (!name || !description) {
+//       return res.status(400).json({ message: 'Name and description are required' });
+//     }
+    
+//     const newItem = new Item({
+//       name,
+//       description
+//     });
+    
+//     const savedItem = await trackDbOperation('save', 'items', () => newItem.save());
+//     updateItemsCount();
+    
+//     res.status(201).json(savedItem);
+//   } catch (error) {
+//     res.status(500).json({ message: 'Error creating item', error: error.message });
+//   }
+// });
+
+// POST a new item with Node.js version tracking
 router.post('/items', async (req, res) => {
   try {
-    const { name, description } = req.body;
+    const { name, description, simulateVersion } = req.body;
     
     if (!name || !description) {
       return res.status(400).json({ message: 'Name and description are required' });
     }
     
-    const newItem = new Item({
+    // Create item data with Node.js version information
+    const itemData = {
       name,
-      description
-    });
+      description,
+      nodeVersion: process.version,
+      environment: {
+        nodeVersion: process.version,
+        platform: process.platform,
+        createdBy: 'api'
+      }
+    };
     
+    // Adjust timestamp based on version for testing purposes
+    if (simulateVersion) {
+      const now = new Date();
+      if (simulateVersion.startsWith('v16')) {
+        // Simulate v16 items as older (70 days ago)
+        itemData.createdAt = new Date(now.getTime() - (70 * 24 * 60 * 60 * 1000));
+        itemData.nodeVersion = simulateVersion;
+        itemData.environment.nodeVersion = simulateVersion;
+      } else if (simulateVersion.startsWith('v18')) {
+        // Simulate v18 items as medium age (45 days ago)
+        itemData.createdAt = new Date(now.getTime() - (45 * 24 * 60 * 60 * 1000));
+        itemData.nodeVersion = simulateVersion;
+        itemData.environment.nodeVersion = simulateVersion;
+      } else if (simulateVersion.startsWith('v20')) {
+        // Simulate v20 items as recent (10 days ago)
+        itemData.createdAt = new Date(now.getTime() - (10 * 24 * 60 * 60 * 1000));
+        itemData.nodeVersion = simulateVersion;
+        itemData.environment.nodeVersion = simulateVersion;
+      }
+    }
+    
+    const newItem = new Item(itemData);
     const savedItem = await trackDbOperation('save', 'items', () => newItem.save());
     updateItemsCount();
     
-    res.status(201).json(savedItem);
+    res.status(201).json({
+      ...savedItem.toObject(),
+      serverNodeVersion: process.version,
+      timestamp: new Date().toISOString()
+    });
   } catch (error) {
-    res.status(500).json({ message: 'Error creating item', error: error.message });
+    res.status(500).json({ 
+      message: 'Error creating item', 
+      error: error.message,
+      nodeVersion: process.version
+    });
   }
 });
 
@@ -793,12 +864,47 @@ router.post('/items/bulk', async (req, res) => {
 });
 
 // GET all items
+// router.get('/items', async (req, res) => {
+//   try {
+//     const items = await trackDbOperation('find', 'items', () => Item.find());
+//     res.json(items);
+//   } catch (error) {
+//     res.status(500).json({ message: 'Error fetching items', error: error.message });
+//   }
+// });
+
+// GET all items with Node.js version information
 router.get('/items', async (req, res) => {
   try {
     const items = await trackDbOperation('find', 'items', () => Item.find());
-    res.json(items);
+    
+    // Add version information to each item
+    const enhancedItems = items.map(item => {
+      const itemObj = item.toObject();
+      return {
+        ...itemObj,
+        serverNodeVersion: process.version,
+        versionCompatibility: getVersionCompatibility(itemObj.nodeVersion || process.version, process.version),
+        isCurrentVersion: (itemObj.nodeVersion || process.version) === process.version
+      };
+    });
+    
+    res.json({
+      items: enhancedItems,
+      serverInfo: {
+        nodeVersion: process.version,
+        platform: process.platform,
+        podName: podName,
+        timestamp: new Date().toISOString(),
+        totalItems: items.length
+      }
+    });
   } catch (error) {
-    res.status(500).json({ message: 'Error fetching items', error: error.message });
+    res.status(500).json({ 
+      message: 'Error fetching items', 
+      error: error.message,
+      nodeVersion: process.version
+    });
   }
 });
 
@@ -820,6 +926,24 @@ router.get('/items/count', async (req, res) => {
 });
 
 // GET a specific item by ID - This should come AFTER /items/count
+// router.get('/items/:id', async (req, res) => {
+//   try {
+//     const item = await trackDbOperation('findById', 'items', () => Item.findById(req.params.id));
+    
+//     if (!item) {
+//       return res.status(404).json({ message: 'Item not found' });
+//     }
+    
+//     res.json(item);
+//   } catch (error) {
+//     if (error.name === 'CastError') {
+//       return res.status(400).json({ message: 'Invalid item ID format' });
+//     }
+//     res.status(500).json({ message: 'Error fetching item', error: error.message });
+//   }
+// });
+
+// GET a specific item by ID - Enhanced with version info
 router.get('/items/:id', async (req, res) => {
   try {
     const item = await trackDbOperation('findById', 'items', () => Item.findById(req.params.id));
@@ -828,12 +952,23 @@ router.get('/items/:id', async (req, res) => {
       return res.status(404).json({ message: 'Item not found' });
     }
     
-    res.json(item);
+    const itemObj = item.toObject();
+    res.json({
+      ...itemObj,
+      serverNodeVersion: process.version,
+      versionCompatibility: getVersionCompatibility(itemObj.nodeVersion || process.version, process.version),
+      isCurrentVersion: (itemObj.nodeVersion || process.version) === process.version,
+      timestamp: new Date().toISOString()
+    });
   } catch (error) {
     if (error.name === 'CastError') {
       return res.status(400).json({ message: 'Invalid item ID format' });
     }
-    res.status(500).json({ message: 'Error fetching item', error: error.message });
+    res.status(500).json({ 
+      message: 'Error fetching item', 
+      error: error.message,
+      nodeVersion: process.version
+    });
   }
 });
 
