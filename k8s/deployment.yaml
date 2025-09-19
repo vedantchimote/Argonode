@@ -1,5 +1,11 @@
 apiVersion: apps/v1
 kind: Deployment
+
+# Define variables at the top using YAML anchors
+x-variables: &variables
+  IMAGE_VERSION: &image-version "24"
+  RESTART_TIMESTAMP: &restart-timestamp "2024-01-15T10:30:00Z"
+
 metadata:
   name: argonode-deployment
   namespace: argonode
@@ -8,16 +14,16 @@ metadata:
     version: v1.0.0
     component: backend
   annotations:
-    # Add this annotation and change the value to force ArgoCD sync
-    deployment.kubernetes.io/revision: "16"
+    # Use the variable here
+    deployment.kubernetes.io/revision: *image-version
     argocd.argoproj.io/sync-wave: "1"
 spec:
-  replicas: 3  # Increased for better load testing and availability
+  replicas: 3
   strategy:
     type: RollingUpdate
     rollingUpdate:
-      maxUnavailable: 1      # Only 1 pod unavailable during updates
-      maxSurge: 1           # Allow 1 extra pod during rolling update
+      maxUnavailable: 1
+      maxSurge: 1
   selector:
     matchLabels:
       app: argonode
@@ -27,18 +33,16 @@ spec:
         app: argonode
         version: v1.0.0
         component: backend
-        # Add image version as label
-        image-version: "16"
+        # Use the variable here
+        image-version: *image-version
       annotations:
-        # Force pod restart on config changes
-        kubectl.kubernetes.io/restartedAt: "2024-01-15T10:30:00Z"
-        # Image version annotation
-        image.version: "16"
-        # Prometheus metrics scraping annotations
+        # Use the variable here
+        kubectl.kubernetes.io/restartedAt: *restart-timestamp
+        # Use the variable here
+        image.version: *image-version
         prometheus.io/scrape: "true"
         prometheus.io/port: "4000"
         prometheus.io/path: "/metrics"
-        # Additional monitoring annotations
         monitoring.coreos.com/scrape: "true"
         monitoring.coreos.com/port: "4000"
         monitoring.coreos.com/path: "/metrics"
@@ -47,7 +51,8 @@ spec:
       - name: harbor-registry-secret
       containers:
       - name: argonode
-        image: hpcie-harbornode.pune.cdac.in/argonode/argonode:16
+        # Use the variable here - concatenate with the base image name
+        image: !Sub "hpcie-harbornode.pune.cdac.in/argonode/argonode:${image-version}"
         imagePullPolicy: Always
         ports:
         - containerPort: 4000
@@ -60,7 +65,9 @@ spec:
           value: "production"
         - name: MONGODB_URI
           value: "mongodb://mongodb-service.argonode.svc.cluster.local:27017/argonode"
-        # Add hostname for pod identification in responses
+        # Add the image version as an environment variable
+        - name: IMAGE_VERSION
+          value: *image-version
         - name: HOSTNAME
           valueFrom:
             fieldRef:
@@ -77,7 +84,6 @@ spec:
           valueFrom:
             fieldRef:
               fieldPath: status.podIP
-        # Enable metrics collection
         - name: ENABLE_METRICS
           value: "true"
         - name: METRICS_PORT
@@ -91,7 +97,6 @@ spec:
           limits:
             memory: "512Mi"
             cpu: "500m"
-        # Improved health checks with better timing
         livenessProbe:
           httpGet:
             path: /health
@@ -112,7 +117,6 @@ spec:
           timeoutSeconds: 3
           failureThreshold: 3
           successThreshold: 1
-        # Startup probe for slower startup times and metrics endpoint
         startupProbe:
           httpGet:
             path: /health
@@ -123,39 +127,20 @@ spec:
           timeoutSeconds: 3
           failureThreshold: 10
           successThreshold: 1
-        # Graceful shutdown configuration
         lifecycle:
           preStop:
             exec:
               command: ["/bin/sh", "-c", "sleep 15"]
-        # Security context (commented out if causing issues)
-        # securityContext:
-        #   runAsNonRoot: true
-        #   runAsUser: 1001
-        #   runAsGroup: 1001
-        #   allowPrivilegeEscalation: false
-        #   readOnlyRootFilesystem: false
-        #   capabilities:
-        #     drop:
-        #     - ALL
-      # Pod-level security context (commented out if causing issues)
-      # securityContext:
-      #   fsGroup: 1001
-      # Graceful termination
       terminationGracePeriodSeconds: 30
-      # DNS configuration for faster resolution
       dnsPolicy: ClusterFirst
       dnsConfig:
         options:
         - name: ndots
           value: "2"
         - name: edns0
-      # Node selection
       nodeSelector:
         kubernetes.io/os: linux
-      # Tolerations (if needed)
       tolerations: []
-      # Affinity rules for better distribution across nodes
       affinity:
         podAntiAffinity:
           preferredDuringSchedulingIgnoredDuringExecution:
@@ -168,7 +153,6 @@ spec:
                   values:
                   - argonode
               topologyKey: kubernetes.io/hostname
-        # Prefer nodes with less memory pressure
         nodeAffinity:
           preferredDuringSchedulingIgnoredDuringExecution:
           - weight: 50
