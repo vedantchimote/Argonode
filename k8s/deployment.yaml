@@ -178,7 +178,7 @@ spec:
       - name: harbor-registry-secret
       containers:
       - name: argonode
-        image: hpcie-harbornode.pune.cdac.in/argonode/argonode:latest
+        image: hpcie-harbornode.pune.cdac.in/argonode/argonode:24
         imagePullPolicy: Always
         ports:
         - containerPort: 4000
