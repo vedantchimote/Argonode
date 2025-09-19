@@ -1,142 +1,3 @@
-# apiVersion: apps/v1
-# kind: Deployment
-# metadata:
-#   name: argonode-deployment
-#   namespace: argonode
-#   labels:
-#     app: argonode
-#     version: v1.0.0
-# spec:
-#   replicas: 4  # Increased for better load testing and availability
-#   strategy:
-#     type: RollingUpdate
-#     rollingUpdate:
-#       maxUnavailable: 1      # Only 1 pod unavailable during updates
-#       maxSurge: 1           # Allow 1 extra pod during rolling update
-#   selector:
-#     matchLabels:
-#       app: argonode
-#   template:
-#     metadata:
-#       labels:
-#         app: argonode
-#         version: v1.0.0
-#       annotations:
-#         # Force pod restart on config changes
-#         kubectl.kubernetes.io/restartedAt: ""
-#         # Prometheus metrics scraping
-#         prometheus.io/scrape: "true"
-#         prometheus.io/port: "4000"
-#         prometheus.io/path: "/metrics"
-#     spec:
-#       imagePullSecrets:
-#       - name: harbor-registry-secret
-#       containers:
-#       - name: argonode
-#         image: hpcie-harbornode.pune.cdac.in/argonode/argonode:latest
-#         imagePullPolicy: Always
-#         ports:
-#         - containerPort: 4000
-#           name: http
-#           protocol: TCP
-#         env:
-#         - name: PORT
-#           value: "4000"
-#         - name: NODE_ENV
-#           value: "production"
-#         - name: MONGODB_URI
-#           value: "mongodb://mongodb-service.argonode.svc.cluster.local:27017/argonode"
-#         # Add hostname for pod identification in responses
-#         - name: HOSTNAME
-#           valueFrom:
-#             fieldRef:
-#               fieldPath: metadata.name
-#         resources:
-#           requests:
-#             memory: "256Mi"
-#             cpu: "200m"
-#           limits:
-#             memory: "512Mi"
-#             cpu: "500m"
-#         # Improved health checks
-#         livenessProbe:
-#           httpGet:
-#             path: /health
-#             port: 4000
-#             scheme: HTTP
-#           initialDelaySeconds: 30
-#           periodSeconds: 10
-#           timeoutSeconds: 5
-#           failureThreshold: 3
-#           successThreshold: 1
-#         readinessProbe:
-#           httpGet:
-#             path: /health
-#             port: 4000
-#             scheme: HTTP
-#           initialDelaySeconds: 10
-#           periodSeconds: 5
-#           timeoutSeconds: 3
-#           failureThreshold: 3
-#           successThreshold: 1
-#         # Startup probe for slower startup times
-#         startupProbe:
-#           httpGet:
-#             path: /health
-#             port: 4000
-#             scheme: HTTP
-#           initialDelaySeconds: 10
-#           periodSeconds: 5
-#           timeoutSeconds: 3
-#           failureThreshold: 6
-#           successThreshold: 1
-#         # Graceful shutdown configuration
-#         lifecycle:
-#           preStop:
-#             exec:
-#               command: ["/bin/sh", "-c", "sleep 15"]
-#         # Security context
-#         securityContext:
-#           runAsNonRoot: true
-#           runAsUser: 1001
-#           runAsGroup: 1001
-#           allowPrivilegeEscalation: false
-#           readOnlyRootFilesystem: false
-#           capabilities:
-#             drop:
-#             - ALL
-#       # Pod-level security context
-#       securityContext:
-#         fsGroup: 1001
-#       # Graceful termination
-#       terminationGracePeriodSeconds: 30
-#       # DNS configuration for faster resolution
-#       dnsPolicy: ClusterFirst
-#       dnsConfig:
-#         options:
-#         - name: ndots
-#           value: "2"
-#         - name: edns0
-#       # Node selection (optional)
-#       nodeSelector:
-#         kubernetes.io/os: linux
-#       # Tolerations (if needed)
-#       tolerations: []
-#       # Affinity rules for better distribution
-#       affinity:
-#         podAntiAffinity:
-#           preferredDuringSchedulingIgnoredDuringExecution:
-#           - weight: 100
-#             podAffinityTerm:
-#               labelSelector:
-#                 matchExpressions:
-#                 - key: app
-#                   operator: In
-#                   values:
-#                   - argonode
-#               topologyKey: kubernetes.io/hostname
-
-
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -146,6 +7,10 @@ metadata:
     app: argonode
     version: v1.0.0
     component: backend
+  annotations:
+    # Add this annotation and change the value to force ArgoCD sync
+    deployment.kubernetes.io/revision: "16"
+    argocd.argoproj.io/sync-wave: "1"
 spec:
   replicas: 3  # Increased for better load testing and availability
   strategy:
@@ -162,9 +27,13 @@ spec:
         app: argonode
         version: v1.0.0
         component: backend
+        # Add image version as label
+        image-version: "16"
       annotations:
         # Force pod restart on config changes
-        kubectl.kubernetes.io/restartedAt: ""
+        kubectl.kubernetes.io/restartedAt: "2024-01-15T10:30:00Z"
+        # Image version annotation
+        image.version: "16"
         # Prometheus metrics scraping annotations
         prometheus.io/scrape: "true"
         prometheus.io/port: "4000"
