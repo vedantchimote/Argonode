@@ -1,15 +1,15 @@
 {
   "SchemaVersion": 2,
-  "CreatedAt": "2025-09-17T15:01:31.5020115+05:30",
+  "CreatedAt": "2025-09-23T15:32:29.1698913+05:30",
   "ArtifactName": "hpcie-harbornode.pune.cdac.in/argonode/argonode:latest",
   "ArtifactType": "container_image",
   "Metadata": {
-    "Size": 228920832,
+    "Size": 228947456,
     "OS": {
       "Family": "alpine",
       "Name": "3.22.1"
     },
-    "ImageID": "sha256:8bb8495e2ae6377c9fc82843d471e0231e7251ad521d0ffcbf87ed15cbac8705",
+    "ImageID": "sha256:89aae5ff7bf44778c1a174b8049c2352a049ffda08297885716cc9a8aa1b81bd",
     "DiffIDs": [
       "sha256:418dccb7d85a63a6aa574439840f7a6fa6fd2321b3e2394568a317735e867d35",
       "sha256:689195d1c9adf3fad82fbd3e2d279fa1bee001c73287e7e9ee2ed7a1881f2424",
@@ -18,17 +18,17 @@
       "sha256:092033481f9bc1e2940e3de54d04c080cad6e698ff9d44879f53d2635287fc33",
       "sha256:a6824358b764a9d37efe579da97d9785d7731a3a445f5c0b2eb4f088e954748d",
       "sha256:d964c2aff9d3cc7f27e647a46e80d2694b2e24a5581d33fad739eead3436353b",
-      "sha256:f70cfa23783e0a35333bcb9eaada557e9cf54af3a48dcd30e4710c5b1003b958",
-      "sha256:3b84b27ba3dfa76724aba5e68c2f880ccec57601fd0b51da73db44f78b269d5e",
-      "sha256:5eb98eceebd8aca0642c3977ef8ed02b7c61316bce1cc92552744eb19ed1efca",
-      "sha256:01ca0972efdc9944f4070ebf42575fc53f8c2d1efbb1deecc026a1aa22791829"
+      "sha256:dcba7f6f3cb4782491a29ab3ba49eb1382bfab07a0d697e38cff70ad549149e1",
+      "sha256:2dfb19fc1db9279fe23e45da3e6fe23fb35f8377a1f5b51f73cf15805a8866c9",
+      "sha256:750b4c2f8a357c9be416cf16b6b9a176d989863bbc6e8363c1af7c72e00678c6",
+      "sha256:03b2be76474a7dcad237b31b8d2fe206604850660ea2f636a67cd44ce817168a"
     ],
     "RepoTags": [
       "hpcie-harbornode.pune.cdac.in/argonode/argonode:latest"
     ],
     "ImageConfig": {
       "architecture": "amd64",
-      "created": "2025-09-17T09:31:22.471337333Z",
+      "created": "2025-09-23T10:02:10.971333814Z",
       "history": [
         {
           "created": "2025-07-15T11:01:16Z",
@@ -96,39 +96,39 @@
           "comment": "buildkit.dockerfile.v0"
         },
         {
-          "created": "2025-09-17T09:31:07Z",
+          "created": "2025-09-23T10:01:50Z",
           "created_by": "COPY . . # buildkit",
           "comment": "buildkit.dockerfile.v0"
         },
         {
-          "created": "2025-09-17T09:31:08Z",
+          "created": "2025-09-23T10:01:51Z",
           "created_by": "RUN /bin/sh -c addgroup -g 1001 -S nodejs # buildkit",
           "comment": "buildkit.dockerfile.v0"
         },
         {
-          "created": "2025-09-17T09:31:09Z",
+          "created": "2025-09-23T10:01:52Z",
           "created_by": "RUN /bin/sh -c adduser -S nodejs -u 1001 # buildkit",
           "comment": "buildkit.dockerfile.v0"
         },
         {
-          "created": "2025-09-17T09:31:22Z",
+          "created": "2025-09-23T10:02:10Z",
           "created_by": "RUN /bin/sh -c chown -R nodejs:nodejs /app # buildkit",
           "comment": "buildkit.dockerfile.v0"
         },
         {
-          "created": "2025-09-17T09:31:22Z",
+          "created": "2025-09-23T10:02:10Z",
           "created_by": "USER nodejs",
           "comment": "buildkit.dockerfile.v0",
           "empty_layer": true
         },
         {
-          "created": "2025-09-17T09:31:22Z",
+          "created": "2025-09-23T10:02:10Z",
           "created_by": "EXPOSE map[4000/tcp:{}]",
           "comment": "buildkit.dockerfile.v0",
           "empty_layer": true
         },
         {
-          "created": "2025-09-17T09:31:22Z",
+          "created": "2025-09-23T10:02:10Z",
           "created_by": "CMD [\"npm\" \"start\"]",
           "comment": "buildkit.dockerfile.v0",
           "empty_layer": true
@@ -145,10 +145,10 @@
           "sha256:092033481f9bc1e2940e3de54d04c080cad6e698ff9d44879f53d2635287fc33",
           "sha256:a6824358b764a9d37efe579da97d9785d7731a3a445f5c0b2eb4f088e954748d",
           "sha256:d964c2aff9d3cc7f27e647a46e80d2694b2e24a5581d33fad739eead3436353b",
-          "sha256:f70cfa23783e0a35333bcb9eaada557e9cf54af3a48dcd30e4710c5b1003b958",
-          "sha256:3b84b27ba3dfa76724aba5e68c2f880ccec57601fd0b51da73db44f78b269d5e",
-          "sha256:5eb98eceebd8aca0642c3977ef8ed02b7c61316bce1cc92552744eb19ed1efca",
-          "sha256:01ca0972efdc9944f4070ebf42575fc53f8c2d1efbb1deecc026a1aa22791829"
+          "sha256:dcba7f6f3cb4782491a29ab3ba49eb1382bfab07a0d697e38cff70ad549149e1",
+          "sha256:2dfb19fc1db9279fe23e45da3e6fe23fb35f8377a1f5b51f73cf15805a8866c9",
+          "sha256:750b4c2f8a357c9be416cf16b6b9a176d989863bbc6e8363c1af7c72e00678c6",
+          "sha256:03b2be76474a7dcad237b31b8d2fe206604850660ea2f636a67cd44ce817168a"
         ]
       },
       "config": {
@@ -202,20 +202,20 @@
         "DiffID": "sha256:d964c2aff9d3cc7f27e647a46e80d2694b2e24a5581d33fad739eead3436353b"
       },
       {
-        "Size": 932352,
-        "DiffID": "sha256:f70cfa23783e0a35333bcb9eaada557e9cf54af3a48dcd30e4710c5b1003b958"
+        "Size": 945664,
+        "DiffID": "sha256:dcba7f6f3cb4782491a29ab3ba49eb1382bfab07a0d697e38cff70ad549149e1"
       },
       {
         "Size": 4608,
-        "DiffID": "sha256:3b84b27ba3dfa76724aba5e68c2f880ccec57601fd0b51da73db44f78b269d5e"
+        "DiffID": "sha256:2dfb19fc1db9279fe23e45da3e6fe23fb35f8377a1f5b51f73cf15805a8866c9"
       },
       {
         "Size": 10752,
-        "DiffID": "sha256:5eb98eceebd8aca0642c3977ef8ed02b7c61316bce1cc92552744eb19ed1efca"
+        "DiffID": "sha256:750b4c2f8a357c9be416cf16b6b9a176d989863bbc6e8363c1af7c72e00678c6"
       },
       {
-        "Size": 40346624,
-        "DiffID": "sha256:01ca0972efdc9944f4070ebf42575fc53f8c2d1efbb1deecc026a1aa22791829"
+        "Size": 40359936,
+        "DiffID": "sha256:03b2be76474a7dcad237b31b8d2fe206604850660ea2f636a67cd44ce817168a"
       }
     ]
   },
@@ -403,7 +403,7 @@
           },
           "Match": "  .dockerconfigjson: ************************************************************************************************************************************************************************",
           "Layer": {
-            "DiffID": "sha256:01ca0972efdc9944f4070ebf42575fc53f8c2d1efbb1deecc026a1aa22791829",
+            "DiffID": "sha256:03b2be76474a7dcad237b31b8d2fe206604850660ea2f636a67cd44ce817168a",
             "CreatedBy": "RUN /bin/sh -c chown -R nodejs:nodejs /app # buildkit"
           },
           "Offset": 162
